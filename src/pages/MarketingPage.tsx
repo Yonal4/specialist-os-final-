@@ -7,6 +7,7 @@ import { useWorkspace } from '../contexts/WorkspaceContext';
 import { ApiClientError, apiClient } from '../lib/api';
 import type { KnowledgeCitation, KnowledgeCollectionRecord, KnowledgeSourceRecord, MarketingBrandProfileRecord, MarketingResourceKind, MarketingResourceRecord, MarketingSettingsRecord, RouteId } from '../types';
 
+type MarketingContentEnvelope = {schemaVersion?:number;content?:string;contentType?:string;channel?:string;language?:string;audience?:string;objective?:string;campaignId?:string;mediaAssetId?:string;scheduledAt?:string;approvalId?:string;approvalStatus?:string;versions?:{version:number;content:string;savedAt:string}[]};
 type Section = 'overview' | 'strategy' | 'campaigns' | 'content' | 'media-studio' | 'library' | 'social' | 'youtube' | 'email' | 'leads' | 'workflows' | 'analytics' | 'manager' | 'integrations' | 'settings' | 'brand';
 const SECTIONS: { id: Section; label: string }[] = [{"id":"overview","label":"Overview"},{"id":"strategy","label":"Marketing Strategy"},{"id":"campaigns","label":"Campaigns"},{"id":"content","label":"Content Studio"},{"id":"media-studio","label":"AI Media Studio"},{"id":"library","label":"Media Library"},{"id":"social","label":"Social Media"},{"id":"youtube","label":"YouTube"},{"id":"email","label":"Email Marketing"},{"id":"leads","label":"Leads & Audiences"},{"id":"workflows","label":"Automation Workflows"},{"id":"analytics","label":"Analytics & Reports"},{"id":"manager","label":"AI Marketing Manager"},{"id":"integrations","label":"Integrations"},{"id":"settings","label":"Settings"},{"id":"brand","label":"Brand & Knowledge"}];
 const RESOURCE_KIND: Partial<Record<Section, MarketingResourceKind>> = {
@@ -78,6 +79,21 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
   const [selectedStrategyId,setSelectedStrategyId]=useState('');
   const [selectedGoalId,setSelectedGoalId]=useState('');
   const [performanceNotes,setPerformanceNotes]=useState('');
+  const [contentType,setContentType]=useState('social_post');
+  const [contentChannel,setContentChannel]=useState('instagram');
+  const [contentLanguage,setContentLanguage]=useState('English');
+  const [contentAudience,setContentAudience]=useState('');
+  const [contentObjective,setContentObjective]=useState('');
+  const [contentRepurposeSource,setContentRepurposeSource]=useState('');
+  const [contentTitle,setContentTitle]=useState('');
+  const [contentDraft,setContentDraft]=useState('');
+  const [contentConversationId,setContentConversationId]=useState('');
+  const [contentGenerating,setContentGenerating]=useState(false);
+  const [contentSaving,setContentSaving]=useState(false);
+  const [contentSelectedId,setContentSelectedId]=useState('');
+  const [contentCampaignId,setContentCampaignId]=useState('');
+  const [contentMediaId,setContentMediaId]=useState('');
+  const [contentSchedule,setContentSchedule]=useState('');
 
   const load = useCallback(async()=>{
     const requestId=++loadSequenceRef.current;
@@ -108,6 +124,19 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
       finally { if(isCurrent())setLoading(false); }
       return;
     }
+    if(section==='content'){
+      setLoading(true);setError('');setNotice('');
+      try{
+        const [contentRows,campaignRows,mediaRows]=await Promise.all([
+          apiClient.marketing.resources({organizationId:activeOrganizationId,kind:'content_item',pageSize:100}),
+          apiClient.marketing.resources({organizationId:activeOrganizationId,kind:'campaign',pageSize:100}),
+          apiClient.marketing.resources({organizationId:activeOrganizationId,kind:'media_asset',pageSize:100}),
+        ]);
+        if(isCurrent())setResources([...contentRows.data,...campaignRows.data,...mediaRows.data]);
+      }catch(err){if(isCurrent())setError(ERROR_MESSAGE(err));}
+      finally{if(isCurrent())setLoading(false);}
+      return;
+    }
     if(!kind && section!=='overview' && section!=='leads'){setResources([]);return;}
     setLoading(true);setError('');setNotice('');
     try {
@@ -126,7 +155,7 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
   useEffect(()=>{
     setResources([]);setBrand(null);setBrandCollection(null);setBrandSources([]);setKnowledgeQuery('');setKnowledgeHits([]);setBrandAssetFile(null);setSettings(null);
     setStrategyGoal('');setStrategyName('');setStrategyBudget('');setStrategyTimeline('90 days');setStrategyDraft('');setSelectedStrategyId('');setSelectedGoalId('');setStrategyConversationId('');
-    setStrategyMode('assistant');setPerformanceNotes('');setLoading(false);setSaving(false);setStrategyGenerating(false);
+    setStrategyMode('assistant');setPerformanceNotes('');setContentSelectedId('');setContentDraft('');setContentTitle('');setContentConversationId('');setLoading(false);setSaving(false);setStrategyGenerating(false);
   },[activeOrganizationId]);
   useEffect(()=>{
     if(!['settings','brand','strategy'].includes(section)||!activeOrganizationId)return;
@@ -388,6 +417,59 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
   const duplicateCampaign=async(item:MarketingResourceRecord)=>{if(!activeOrganizationId)return;try{const r=await apiClient.marketing.duplicateCampaign(activeOrganizationId,item.id);setResources(v=>[r.data,...v]);setNotice('Campaign duplicated as a draft.');}catch(err){setError(ERROR_MESSAGE(err));}};
   const requestCampaignApproval=async(item:MarketingResourceRecord)=>{if(!activeOrganizationId)return;try{const r=await apiClient.marketing.requestCampaignApproval(activeOrganizationId,item.id);setResources(v=>v.map(x=>x.id===item.id?r.data.campaign:x));setNotice('Approval request submitted to Approval Center.');}catch(err){setError(ERROR_MESSAGE(err));}};
   const moveCampaign=async(item:MarketingResourceRecord,toStatus:string)=>{if(!activeOrganizationId)return;try{const r=await apiClient.marketing.transitionCampaign(activeOrganizationId,item.id,toStatus);setResources(v=>v.map(x=>x.id===r.data.id?r.data:x));setNotice('Campaign status updated.');}catch(err){setError(ERROR_MESSAGE(err));}};
+  const contentRecords=resources.filter(r=>r.kind==='content_item');
+  const campaignRecords=resources.filter(r=>r.kind==='campaign');
+  const mediaRecords=resources.filter(r=>r.kind==='media_asset');
+  const parseContent=(item:MarketingResourceRecord):MarketingContentEnvelope=>{try{return JSON.parse(item.details||'{}') as MarketingContentEnvelope;}catch{return {content:item.details||'',versions:[]};}};
+  const generateMarketingContent=async()=>{
+    if(!activeOrganizationId||!canChat||!contentObjective.trim())return;
+    setContentGenerating(true);setError('');setNotice('');setContentDraft('');
+    try{
+      let conversationId=contentConversationId;
+      if(!conversationId){const created=await apiClient.ai.createConversation({organizationId:activeOrganizationId,title:'Marketing content creation'});conversationId=created.conversation.id;setContentConversationId(conversationId);}
+      let brandContext='';
+      try{const profile=await apiClient.marketing.getBrandProfile(activeOrganizationId);if(profile.data)brandContext='\nSaved brand: '+profile.data.brandName+'; voice: '+profile.data.voiceTraits.join(', ')+'; guidelines: '+profile.data.brandGuidelines+'; restrictions: '+profile.data.prohibitedClaims.join('; ');}
+      catch{/* Existing Orchestrator context and Knowledge Hub retrieval remain available. */}
+      let knowledgeContext='';
+      if(canViewKnowledge){try{const citations=await apiClient.knowledge.retrieve({organizationId:activeOrganizationId,query:contentObjective.trim()+' '+contentAudience.trim(),limit:4});knowledgeContext='\nRetrieved Knowledge Hub evidence:\n'+citations.citations.map(c=>'- '+c.sourceTitle+': '+c.snippet).join('\n');}catch{/* Generation may proceed with known business context only. */}}
+      const instructions={social_post:'Write a channel-native social post with appropriate length, opening hook, CTA, and optional hashtags.',ad_copy:'Write compliant ad copy with headline, primary text, and CTA. Do not invent offers.',headline:'Generate 10 distinct marketing headlines.',product_description:'Write a clear product description using only supplied facts.',email_copy:'Write an email subject, preview text, body, and CTA.',blog_article:'Write a structured blog article with useful headings and conclusion.',seo_content:'Write SEO title, meta description, H1, outline, and keyword suggestions. Mark keyword ideas as suggestions, not research.',youtube_title:'Generate 8 accurate YouTube title options.',youtube_description:'Write a YouTube description with summary, chapters placeholders, and CTA. Do not fabricate links.',video_script:'Write a production-ready long-form video script with scene cues.',short_video_script:'Write a concise vertical short-form video script with visual and spoken beats.',repurpose:'Repurpose the source material into the selected channel format while preserving its factual meaning.',variations:'Create 3 materially different variations of the requested content.'} as Record<string,string>;
+      const prompt='Create marketing content for this organization. Use only supplied facts and retrieved evidence; never invent product claims, prices, results, links, or market research. Clearly flag assumptions. Keep the result as draft copy; do not publish, schedule, or claim it is published.\nContent type: '+contentType+'\nChannel: '+contentChannel+'\nLanguage: '+contentLanguage+'\nAudience: '+(contentAudience||'Use the documented target audience if available')+'\nMarketing objective: '+contentObjective+'\nFormat instructions: '+(instructions[contentType]||instructions.social_post)+'\nSource text to repurpose: '+(contentRepurposeSource||'Not provided')+brandContext+knowledgeContext+'\nReturn a clear title followed by editable content.';
+      let completed=false,failed=false,generatedText='';
+      await apiClient.ai.streamMessage(conversationId,{content:prompt,mode:'auto'},{onDelta:({text})=>{generatedText+=text;setContentDraft(generatedText);},onDone:({assistantMessage})=>{completed=true;generatedText=assistantMessage.content;setContentDraft(generatedText);},onError:({message})=>{failed=true;setError(message);}});
+      if(!failed&&completed){if(generatedText.length>12000){setContentDraft(generatedText.slice(0,12000));setError('Generated content exceeded the 12,000-character limit and was shortened. Review it carefully.');}else setNotice('Draft content generated. Review facts and edit before saving or requesting approval.');}
+      else if(!failed)setError('The AI response ended before content was returned.');
+    }catch(err){setError(ERROR_MESSAGE(err));}finally{setContentGenerating(false);}
+  };
+  const saveMarketingContent=async()=>{
+    if(!activeOrganizationId||!canManageMarketing||!contentTitle.trim()||!contentDraft.trim())return;
+    if(contentDraft.trim().length>12000){setError('Content must be 12,000 characters or fewer.');return;}
+    setContentSaving(true);setError('');
+    try{
+      const prior=contentRecords.find(item=>item.id===contentSelectedId);
+      const previous=prior?parseContent(prior):{};
+      const versions=Array.isArray(previous.versions)?previous.versions:[];
+      const nextVersions=previous.content&&previous.content!==contentDraft.trim()?[
+        ...versions,{version:(versions[versions.length-1]?.version||0)+1,content:previous.content,savedAt:new Date().toISOString()}
+      ].slice(-5):versions;
+      const envelope={schemaVersion:1,content:contentDraft.trim(),contentType,channel:contentChannel,language:contentLanguage,audience:contentAudience.trim(),objective:contentObjective.trim(),campaignId:contentCampaignId||undefined,mediaAssetId:contentMediaId||undefined,scheduledAt:contentSchedule?new Date(contentSchedule).toISOString():undefined,sourceText:contentRepurposeSource.trim()||undefined,approvalId:previous.approvalId,approvalStatus:previous.approvalStatus||'not_requested',versions:nextVersions};
+      const references=[contentCampaignId,contentMediaId].filter(Boolean);
+      const saved=prior
+        ? await apiClient.marketing.updateResource(prior.id,{organizationId:activeOrganizationId,name:contentTitle.trim(),summary:contentObjective.trim().slice(0,1000),details:JSON.stringify(envelope),referenceIds:references})
+        : await apiClient.marketing.createResource({organizationId:activeOrganizationId,kind:'content_item',name:contentTitle.trim(),summary:contentObjective.trim().slice(0,1000),details:JSON.stringify(envelope),status:'draft',referenceIds:references,tags:['content:'+contentType,'channel:'+contentChannel,'language:'+contentLanguage]});
+      setResources(items=>[saved.data,...items.filter(item=>item.id!==saved.data.id)]);setContentSelectedId(saved.data.id);setNotice('Content saved as a draft.'); 
+    }catch(err){setError(ERROR_MESSAGE(err));}finally{setContentSaving(false);}
+  };
+  const loadMarketingContent=(item:MarketingResourceRecord)=>{
+    const data=parseContent(item);setContentSelectedId(item.id);setContentTitle(item.name);setContentDraft(data.content||item.details||'');setContentType(data.contentType||'social_post');setContentChannel(data.channel||'instagram');setContentLanguage(data.language||'English');setContentAudience(data.audience||'');setContentObjective(data.objective||item.summary||'');setContentCampaignId(data.campaignId||'');setContentMediaId(data.mediaAssetId||'');setContentSchedule(data.scheduledAt?new Date(data.scheduledAt).toISOString().slice(0,16):'');setContentRepurposeSource(data.sourceText||'');setContentConversationId('');
+  };
+  const requestMarketingContentApproval=async(item:MarketingResourceRecord)=>{
+    if(!activeOrganizationId||!canManageMarketing)return;const data=parseContent(item);
+    try{const result=await apiClient.approvals.create({organizationId:activeOrganizationId,sourceType:'manual',sourceExecutionId:item.id,title:'Approve content: '+item.name,actionSummary:'Review this saved marketing content draft for factual and brand compliance. Approval does not publish or schedule the content.',riskLevel:'low',requiredReviewerRole:'specialist_or_admin',originalPreview:data.content||item.details||'',proposedPreview:data.content||item.details||''});const next={...data,approvalId:result.approval.id,approvalStatus:'pending'};const saved=await apiClient.marketing.updateResource(item.id,{organizationId:activeOrganizationId,details:JSON.stringify(next)});setResources(v=>v.map(x=>x.id===item.id?saved.data:x));setNotice('Content sent to the existing Approval Center.');}catch(err){setError(ERROR_MESSAGE(err));}
+  };
+  const syncMarketingContentApproval=async(item:MarketingResourceRecord)=>{
+    if(!activeOrganizationId)return;const data=parseContent(item);if(!data.approvalId)return;
+    try{const detail=await apiClient.approvals.getDetail(activeOrganizationId,data.approvalId);const next={...data,approvalStatus:detail.approval.status};const saved=await apiClient.marketing.updateResource(item.id,{organizationId:activeOrganizationId,details:JSON.stringify(next)});setResources(v=>v.map(x=>x.id===item.id?saved.data:x));setNotice(detail.approval.status==='approved'?'Content approved for use; it remains a draft until published through an authorized integration.':'Approval status: '+detail.approval.status.replace('_',' ')+'.');}catch(err){setError(ERROR_MESSAGE(err));}
+  };
   const loadStrategy=(item:MarketingResourceRecord)=>{
     setSelectedStrategyId(item.id);setStrategyName(item.name);setStrategyGoal(item.summary);setStrategyDraft(item.details||'');
     const goal=goalRecords.find(record=>item.referenceIds.includes(record.id));
@@ -407,6 +489,35 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
     const route=nonMarketingRoute[section];
     return <GlassCard className="sos-mkt-panel"><div className="sos-mkt-notice">{UNAVAILABLE[section]||'This channel is prepared in the Marketing catalog, but provider execution is not configured yet.'}</div>{route&&<Button variant="outline" onClick={()=>onNavigate(route)}>Open {route==='ai-workspace'?'AI Workspace':route==='analytics'?'Analytics':route==='workflows'?'Workflows':'Integrations'} <ArrowRight size={15}/></Button>}</GlassCard>;
   };
+  const renderContent=()=> <div className="sos-mkt-root">
+    <GlassCard className="sos-mkt-panel">
+      <h2 className="sos-h2">AI Content Studio</h2>
+      <p className="sub">Generate, edit and save channel-ready copy using the organization’s brand and Knowledge Hub context. Saved content remains a draft until an authorized publishing integration executes it.</p>
+      <div className="sos-mkt-form">
+        <label>Content title<input value={contentTitle} maxLength={160} onChange={e=>setContentTitle(e.target.value)} placeholder="Name this content item"/></label>
+        <label>Content type<select value={contentType} onChange={e=>setContentType(e.target.value)}>{[['social_post','Social media post'],['ad_copy','Advertisement copy'],['headline','Marketing headlines'],['product_description','Product description'],['email_copy','Email copy'],['blog_article','Blog article'],['seo_content','SEO content'],['youtube_title','YouTube titles'],['youtube_description','YouTube description'],['video_script','Video script'],['short_video_script','Short-form video script'],['repurpose','Repurpose content'],['variations','Content variations']].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
+        <label>Channel<select value={contentChannel} onChange={e=>setContentChannel(e.target.value)}>{[['facebook','Facebook'],['instagram','Instagram'],['linkedin','LinkedIn'],['tiktok','TikTok'],['youtube','YouTube'],['email','Email'],['website_blog','Website / Blog'],['google_ads','Google Ads']].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
+        <label>Language<input value={contentLanguage} maxLength={80} onChange={e=>setContentLanguage(e.target.value)} placeholder="English, Sinhala, Tamil…"/></label>
+        <label>Audience<input value={contentAudience} maxLength={1000} onChange={e=>setContentAudience(e.target.value)} placeholder="Who should this reach?"/></label>
+        <label>Marketing objective<input value={contentObjective} maxLength={1000} onChange={e=>setContentObjective(e.target.value)} placeholder="What should the content achieve?"/></label>
+        <label>Attach to campaign<select value={contentCampaignId} onChange={e=>setContentCampaignId(e.target.value)}><option value="">No campaign</option>{campaignRecords.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+        <label>Attach media asset<select value={contentMediaId} onChange={e=>setContentMediaId(e.target.value)}><option value="">No media asset</option>{mediaRecords.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
+        <label>Planning date and time<input type="datetime-local" value={contentSchedule} onChange={e=>setContentSchedule(e.target.value)}/></label>
+        <label className="wide">Source text for repurposing<textarea rows={3} maxLength={8000} value={contentRepurposeSource} onChange={e=>setContentRepurposeSource(e.target.value)} placeholder="Optional source material"/></label>
+        <label className="wide">Generated content<textarea rows={14} maxLength={12000} value={contentDraft} onChange={e=>setContentDraft(e.target.value)} placeholder="Generate or write content here. You can edit it before saving."/></label>
+      </div>
+      <div className="sos-mkt-inline-actions">
+        <Button loading={contentGenerating} disabled={!canChat||!contentObjective.trim()} onClick={()=>void generateMarketingContent()}>Generate draft</Button>
+        <Button variant="outline" loading={contentSaving} disabled={!canManageMarketing||!contentTitle.trim()||!contentDraft.trim()} onClick={()=>void saveMarketingContent()}>{contentSelectedId?'Save new version':'Save draft'}</Button>
+        {contentSelectedId&&<Button size="sm" variant="outline" onClick={()=>{setContentSelectedId('');setContentDraft('');setContentTitle('');}}>New content</Button>}
+      </div>
+      <p className="sos-mkt-notice">Planning date is stored with the content and can be coordinated with its campaign. It does not publish or schedule a provider action.</p>
+    </GlassCard>
+    <GlassCard className="sos-mkt-panel"><h2 className="sos-h2">Saved content</h2>
+      {contentRecords.length?contentRecords.map(item=>{const d=parseContent(item);return <div className="sos-mkt-row" key={item.id}><div><div className="sos-mkt-row-title">{item.name}</div><div className="sos-mkt-row-sub">{d.contentType||'Content'} · {d.channel||'No channel'} · {d.language||'English'} · Draft</div><div className="sos-mkt-row-sub">{(d.content||item.summary||'').slice(0,260)}{(d.content||'').length>260?'…':''}</div><div className="sos-mkt-row-sub">{d.campaignId?'Campaign linked · ':''}{d.mediaAssetId?'Media asset linked · ':''}{d.scheduledAt?'Planning date '+new Date(d.scheduledAt).toLocaleString():''}</div><details><summary>Revision history ({d.versions?.length||0})</summary>{d.versions?.map(v=><details key={v.version}><summary>Version {v.version} · {new Date(v.savedAt).toLocaleString()}</summary><pre className="sos-mkt-content-preview">{v.content}</pre></details>)}</details><StatusTag status={d.approvalStatus==='approved'?'ok':d.approvalStatus==='pending'?'wa':'off'} label={d.approvalStatus==='approved'?'Approved for use':d.approvalStatus==='pending'?'Approval pending':'Draft'}/></div><div className="sos-mkt-row-actions"><Button size="sm" variant="outline" disabled={!canManageMarketing} onClick={()=>loadMarketingContent(item)}>Edit</Button>{!d.approvalId&&<Button size="sm" variant="outline" disabled={!canManageMarketing} onClick={()=>void requestMarketingContentApproval(item)}>Request approval</Button>}{d.approvalId&&<Button size="sm" variant="outline" onClick={()=>void syncMarketingContentApproval(item)}>Sync approval</Button>}</div></div>;})
+      :<EmptyState icon={<Sparkles size={20}/>} title="No saved content yet" description="Generate or write content, then save it as an editable draft."/>}
+    </GlassCard>
+  </div>;
   const renderItems=(items:MarketingResourceRecord[])=><div className="sos-mkt-list">{items.map(item=><div className="sos-mkt-row" key={item.id}><div><div className="sos-mkt-row-title">{item.name}</div><div className="sos-mkt-row-sub">{item.summary||'No description added.'}{item.tags.length>0?' · '+item.tags.join(', '):''}</div><div className="sos-mkt-row-sub">Updated {new Date(item.updatedAt).toLocaleDateString()}</div></div><div className="sos-mkt-row-actions"><StatusTag status={item.status==='active'?'ok':item.status==='draft'?'wa':item.status==='paused'?'wa':'off'} label={item.status}/>{item.kind==='campaign'&&<Button size="sm" variant="outline" disabled={saving||!canManageMarketing} onClick={()=>void duplicateCampaign(item)}>Duplicate</Button>}{item.kind==='campaign'&&item.status==='draft'&&<Button size="sm" variant="outline" disabled={saving||!canManageMarketing} onClick={()=>void moveCampaign(item,'planning')}>Plan</Button>}{item.kind==='campaign'&&item.status==='pending_approval'&&item.campaign?.approvalId&&<Button size="sm" variant="outline" disabled={saving||!canManageMarketing} onClick={()=>void syncCampaignApproval(item)}>Sync approval</Button>}{item.kind==='campaign'&&item.status==='planning'&&<Button size="sm" variant="outline" disabled={saving||!canManageMarketing} onClick={()=>void requestCampaignApproval(item)}>Request approval</Button>}<Button size="sm" variant="outline" disabled={saving} onClick={()=>void editResource(item)}>Edit</Button><Button size="sm" variant="outline" disabled={saving} onClick={()=>void removeResource(item)} aria-label={'Delete '+item.name}><Trash2 size={14}/></Button></div></div>)}</div>;
   const renderCreate=()=>createOpen&&<GlassCard className="sos-mkt-panel"><h2 className="sos-h2">Create {sectionLabel.replace(/s$/,'')}</h2><div className="sos-mkt-form"><label>Name<input value={newName} maxLength={160} onChange={e=>setNewName(e.target.value)} /></label><label className="wide">Summary<textarea value={newSummary} maxLength={1000} rows={3} onChange={e=>setNewSummary(e.target.value)} /></label></div><div className="sos-mkt-inline-actions"><Button loading={saving} disabled={!newName.trim()} onClick={()=>void createResource()}>Create draft</Button><Button variant="outline" onClick={()=>setCreateOpen(false)}>Cancel</Button></div></GlassCard>;
 
@@ -504,6 +615,7 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
   else if(section==='brand')body=renderBrandKnowledge();
   else if(section==='overview')body=renderOverview();
   else if(section==='settings')body=renderSettings();
+  else if(section==='content')body=renderContent();
   else if(['media-studio','youtube','workflows','analytics','manager','integrations'].includes(section))body=section==='integrations'?<GlassCard className="sos-mkt-panel"><p className="sub">Manage provider connections using the existing organization integration system.</p><Button onClick={()=>onNavigate('integrations')}>Open Integrations</Button></GlassCard>:renderUnavailable();
   else body=<div className="sos-mkt-root">
     <div className="sos-mkt-filterbar"><label>Search<input type="search" placeholder="Search name, summary, tags" value={query} onChange={e=>setQuery(e.target.value)}/></label><label>Status<select value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="">All statuses</option>{['draft','planning','pending_approval','approved','scheduled','active','paused','completed','cancelled','failed','archived'].map(s=><option key={s}>{s}</option>)}</select></label><Button size="sm" variant="outline" onClick={()=>setRefreshToken(n=>n+1)}><RefreshCw size={14}/> Refresh</Button><Button size="sm" onClick={()=>setCreateOpen(true)}><Plus size={14}/> New {sectionLabel.replace(/s$/,'')}</Button></div>

@@ -51,3 +51,10 @@ Campaigns use the organization-scoped Marketing resource store with a structured
 Campaign lifecycle mutations use `POST /api/v1/marketing/campaigns/:resourceId/transition`; the service validates allowed transitions and rejects status changes through generic resource updates. `POST /api/v1/marketing/campaigns/:resourceId/request-approval` creates a request in the existing Human Approval system and moves a planning campaign into pending approval. Transitioning to approved requires the linked approval record to have an approved decision and to reference the same campaign. Duplication resets status, schedule, approval linkage, and activity progress. Campaign creation, updates, transitions, approval requests, and deletion remain organization-authorized.
 
 Publishing and paid-media spend are intentionally not executed by this module. Provider execution and spend authorization require configured integrations and separate policy enforcement.
+
+
+## AI content creation (Step 07)
+
+Content Studio uses the existing AI Orchestrator conversation and organization Marketing/Knowledge Hub context. It supports channel-oriented social and ad copy, headlines, product and email copy, blog and SEO content, YouTube metadata, video scripts, repurposing, and variations. The prompt includes the selected language, channel, audience, objective, optional source text, saved brand voice/guidelines/restrictions, and retrieved Knowledge Hub citations where permitted. Generated results are validated for non-empty output and a 12,000-character editor limit, and remain drafts.
+
+Content items are stored as organization-scoped `content_item` resources. Their JSON details envelope records editable text, channel/type/language, campaign and media asset references, an optional planning date, approval linkage, and up to five prior text versions. Requesting review creates a request in the existing Human Approval system. A reviewer decision can be synchronized into the content record; even an approved item remains a draft until an authorized publishing integration executes it. A planning date records intent only and does not schedule external publication.
