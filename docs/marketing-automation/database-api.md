@@ -37,3 +37,8 @@ The Marketing brand profile stores company description, products and services ov
 Brand and business reference files, including supported image formats, use the existing Knowledge Hub. Marketing users with Knowledge Hub management access can create the organization-scoped “Marketing Reference” collection, upload files, review processing status, and retrieve relevant passages. The existing Knowledge Hub retrieval helper remains the source of indexed document citations; Marketing does not create a second document or search store.
 
 For organization-scoped marketing requests, the AI routes load the saved Marketing profile and catalog only when the requester also has `marketing:view`. The AI orchestrator keeps using the existing tenant-scoped Knowledge Hub citations. Personal-scope conversations do not receive Marketing profile data.
+
+
+## Strategy plans
+
+Marketing strategy goals and plans are stored as organization-scoped `goal` and `strategy` resources. The API supports an optional validated `details` field (up to 20,000 characters) for the editable plan; summary and status remain on the shared resource record. Strategy generation calls the existing organization AI conversation API in automatic mode, which routes Knowledge Hub requests through the existing orchestrator when the user and provider configuration permit it. No external market research or campaign execution is claimed. Conversion creates a draft campaign that references the approved strategy.
