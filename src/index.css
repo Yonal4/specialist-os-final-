@@ -5531,3 +5531,17 @@
 .sos-mkt-brand-help { font-size:12px; line-height:1.5; color:var(--t2); }
 .sos-mkt-form input[type="color"] { min-height:42px; padding:4px; }
 @media (max-width:640px) { .sos-mkt-brand-actions { align-items:stretch; flex-direction:column; } }
+
+
+/* Marketing strategy engine */
+.sos-mkt-strategy-field { display:flex; flex-direction:column; gap:6px; color:var(--t2); font-size:12px; font-weight:650; }
+.sos-mkt-strategy-field input,.sos-mkt-strategy-field select,.sos-mkt-strategy-field textarea { width:100%; min-height:38px; border:1px solid rgba(119,122,150,.22); border-radius:10px; background:rgba(255,255,255,.88); padding:9px 11px; color:var(--t); font:inherit; font-size:13px; }
+.sos-mkt-strategy-field textarea { resize:vertical; line-height:1.5; }
+.sos-mkt-strategy-editor { min-height:460px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace !important; font-size:12.5px !important; }
+.sos-mkt-strategy-saved { width:100%; display:flex; align-items:flex-start; justify-content:space-between; gap:12px; text-align:left; border:1px solid rgba(119,122,150,.15); border-radius:12px; padding:12px; color:var(--t); background:rgba(255,255,255,.62); cursor:pointer; }
+.sos-mkt-strategy-saved:hover { border-color:rgba(112,71,245,.4); background:rgba(112,71,245,.04); }
+.sos-mkt-strategy-saved span { display:flex; flex-direction:column; gap:5px; min-width:0; }
+.sos-mkt-strategy-saved strong { font-size:13px; }
+.sos-mkt-strategy-saved small { color:var(--t2); font-size:11.5px; line-height:1.4; overflow-wrap:anywhere; }
+.sos-mkt-panel-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+@media(max-width:760px) { .sos-mkt-strategy-editor { min-height:300px; } }
