@@ -54,6 +54,7 @@ export interface AiChatRequest {
   userMessage: string;
   attachments?: AiAttachmentInput[];
   knowledgeContext?: KnowledgeCitation[];
+  businessContext?: string;
   organizationContext?: AiOrganizationContext | null;
   userDisplayName?: string;
   model?: string;
