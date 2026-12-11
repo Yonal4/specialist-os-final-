@@ -5492,3 +5492,34 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Marketing Automation workspace */
+.sos-mkt-root { display:flex; flex-direction:column; gap:18px; min-width:0; }
+.sos-mkt-subnav { display:flex; gap:6px; padding:6px; border-radius:16px; background:var(--glass); border:1px solid var(--bd); overflow-x:auto; scrollbar-width:none; }
+.sos-mkt-subnav::-webkit-scrollbar { display:none; }
+.sos-mkt-tab { display:inline-flex; align-items:center; gap:7px; border:0; background:transparent; border-radius:11px; padding:9px 12px; color:var(--t2); font:inherit; font-size:12.5px; font-weight:650; white-space:nowrap; cursor:pointer; }
+.sos-mkt-tab:hover { background:rgba(112,71,245,.08); color:var(--t); }
+.sos-mkt-tab.on { color:var(--p); background:rgba(255,255,255,.9); box-shadow:0 2px 10px rgba(23,23,43,.06); }
+.sos-mkt-filterbar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+.sos-mkt-filterbar label { display:flex; flex-direction:column; gap:5px; color:var(--t2); font-size:11px; font-weight:650; }
+.sos-mkt-filterbar input,.sos-mkt-filterbar select,.sos-mkt-form input,.sos-mkt-form textarea,.sos-mkt-form select { min-height:38px; border:1px solid rgba(119,122,150,.22); border-radius:10px; background:rgba(255,255,255,.86); padding:8px 10px; color:var(--t); font:inherit; font-size:13px; }
+.sos-mkt-kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+.sos-mkt-kpi { padding:16px 18px; min-width:0; }
+.sos-mkt-kpi-label { color:var(--t2); font-size:12px; font-weight:650; }
+.sos-mkt-kpi-value { margin-top:7px; color:var(--t); font-size:25px; font-weight:800; }
+.sos-mkt-two-col { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.sos-mkt-panel { padding:18px; display:flex; flex-direction:column; gap:13px; min-width:0; }
+.sos-mkt-list { display:flex; flex-direction:column; gap:8px; }
+.sos-mkt-row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px; border:1px solid rgba(119,122,150,.14); border-radius:12px; background:rgba(255,255,255,.62); }
+.sos-mkt-row-title { color:var(--t); font-size:13px; font-weight:700; }
+.sos-mkt-row-sub { margin-top:4px; color:var(--t2); font-size:12px; line-height:1.45; overflow-wrap:anywhere; }
+.sos-mkt-row-actions { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+.sos-mkt-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.sos-mkt-form label { display:flex; flex-direction:column; gap:6px; color:var(--t2); font-size:12px; font-weight:650; }
+.sos-mkt-form .wide { grid-column:1/-1; }
+.sos-mkt-inline-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.sos-mkt-notice { padding:13px 15px; border:1px solid rgba(112,71,245,.18); border-radius:13px; background:rgba(112,71,245,.055); color:var(--t2); font-size:13px; line-height:1.5; }
+.sos-mkt-error { padding:12px 14px; border-radius:12px; color:#991b1b; border:1px solid rgba(185,28,28,.2); background:rgba(254,226,226,.72); font-size:13px; }
+@media(max-width:920px) { .sos-mkt-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:640px) { .sos-mkt-kpis,.sos-mkt-two-col,.sos-mkt-form { grid-template-columns:1fr; } .sos-mkt-row { align-items:flex-start; flex-direction:column; } .sos-mkt-row-actions { align-self:flex-end; } }
