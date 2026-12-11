@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { readFileAsBase64 } from '../lib/files';
 import type { ReactNode } from 'react';
 import { ArrowRight, BarChart3, Megaphone, Plus, RefreshCw, Sparkles, Trash2 } from 'lucide-react';
@@ -36,8 +36,13 @@ const ERROR_MESSAGE = (error:unknown) => error instanceof ApiClientError ? error
 
 export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
   const {activeOrganizationId,activeBundle,hasPermission}=useWorkspace();
+  const canManageMarketing=hasPermission('marketing:manage');
+  const canChat=hasPermission('ai:chat');
   const canManageKnowledge=hasPermission('knowledge:manage');
   const canViewKnowledge=hasPermission('knowledge:view');
+  const activeOrgRef=useRef(activeOrganizationId);
+  activeOrgRef.current=activeOrganizationId;
+  const loadSequenceRef=useRef(0);
   const [section,setSection]=useState<Section>('overview');
   const [resources,setResources]=useState<MarketingResourceRecord[]>([]);
   const [loading,setLoading]=useState(false);
@@ -62,10 +67,35 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
   const [knowledgeHits,setKnowledgeHits]=useState<KnowledgeCitation[]>([]);
   const [brandAssetFile,setBrandAssetFile]=useState<File|null>(null);
   const [brandItemKind,setBrandItemKind]=useState<MarketingResourceKind>('product_service');
+  const [strategyGoal,setStrategyGoal]=useState('');
+  const [strategyName,setStrategyName]=useState('');
+  const [strategyBudget,setStrategyBudget]=useState('');
+  const [strategyTimeline,setStrategyTimeline]=useState('90 days');
+  const [strategyMode,setStrategyMode]=useState<'assistant'|'autonomous'>('assistant');
+  const [strategyDraft,setStrategyDraft]=useState('');
+  const [strategyGenerating,setStrategyGenerating]=useState(false);
+  const [strategyConversationId,setStrategyConversationId]=useState('');
+  const [selectedStrategyId,setSelectedStrategyId]=useState('');
+  const [selectedGoalId,setSelectedGoalId]=useState('');
+  const [performanceNotes,setPerformanceNotes]=useState('');
 
   const load = useCallback(async()=>{
+    const requestId=++loadSequenceRef.current;
+    const isCurrent=()=>requestId===loadSequenceRef.current;
     if(!activeOrganizationId){setResources([]);return;}
     const kind=RESOURCE_KIND[section];
+    if(section==='strategy'){
+      setLoading(true);setError('');
+      try {
+        const [strategies,goals]=await Promise.all([
+          apiClient.marketing.resources({organizationId:activeOrganizationId,kind:'strategy',pageSize:100}),
+          apiClient.marketing.resources({organizationId:activeOrganizationId,kind:'goal',pageSize:100})
+        ]);
+        if(isCurrent())setResources([...strategies.data,...goals.data]);
+      } catch(err) { if(isCurrent())setError(ERROR_MESSAGE(err)); }
+      finally { if(isCurrent())setLoading(false); }
+      return;
+    }
     if(section==='brand'){
       setLoading(true);setError('');
       try {
@@ -73,9 +103,9 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
           apiClient.marketing.resources({organizationId:activeOrganizationId,kind:'product_service',pageSize:100}),
           apiClient.marketing.resources({organizationId:activeOrganizationId,kind:'competitor',pageSize:100})
         ]);
-        setResources([...products.data,...competitors.data]);
-      } catch(err) { setError(ERROR_MESSAGE(err)); }
-      finally { setLoading(false); }
+        if(isCurrent())setResources([...products.data,...competitors.data]);
+      } catch(err) { if(isCurrent())setError(ERROR_MESSAGE(err)); }
+      finally { if(isCurrent())setLoading(false); }
       return;
     }
     if(!kind && section!=='overview' && section!=='leads'){setResources([]);return;}
@@ -87,14 +117,19 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
         const next=await apiClient.marketing.resources({organizationId:activeOrganizationId,kind,page,pageSize:100});
         records=records.concat(next.data);
       }
-      setResources(records);
-    } catch(err) { setError(ERROR_MESSAGE(err)); }
-    finally { setLoading(false); }
+      if(isCurrent())setResources(records);
+    } catch(err) { if(isCurrent())setError(ERROR_MESSAGE(err)); }
+    finally { if(isCurrent())setLoading(false); }
   },[activeOrganizationId,section,refreshToken]);
 
   useEffect(()=>{void load();},[load]);
   useEffect(()=>{
-    if(!['settings','brand'].includes(section)||!activeOrganizationId)return;
+    setResources([]);setBrand(null);setBrandCollection(null);setBrandSources([]);setKnowledgeQuery('');setKnowledgeHits([]);setBrandAssetFile(null);setSettings(null);
+    setStrategyGoal('');setStrategyName('');setStrategyBudget('');setStrategyTimeline('90 days');setStrategyDraft('');setSelectedStrategyId('');setSelectedGoalId('');setStrategyConversationId('');
+    setStrategyMode('assistant');setPerformanceNotes('');setLoading(false);setSaving(false);setStrategyGenerating(false);
+  },[activeOrganizationId]);
+  useEffect(()=>{
+    if(!['settings','brand','strategy'].includes(section)||!activeOrganizationId)return;
     let live=true;
     setLoading(true);setError('');
     Promise.all([
@@ -105,7 +140,9 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
       .then(async([s,b,k])=>{
         if(!live)return;
         const profile=b.data ? {...DEFAULT_BRAND(activeOrganizationId,activeBundle?.organization.name||''),...b.data} : DEFAULT_BRAND(activeOrganizationId,activeBundle?.organization.name||'');
-        setSettings(s.data||DEFAULT_SETTINGS(activeOrganizationId));setBrand(profile);
+        const nextSettings=s.data||DEFAULT_SETTINGS(activeOrganizationId);
+        setSettings(nextSettings);setBrand(profile);
+        if(section==='strategy')setStrategyMode(nextSettings.defaultMode);
         const collection=k.collections.find(item=>item.name==='Marketing Reference')||null;
         setBrandCollection(collection);
         if(collection&&canViewKnowledge){
@@ -120,6 +157,10 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
 
   const campaigns=useMemo(()=>resources.filter(r=>r.kind==='campaign'),[resources]);
   const channelRecords=useMemo(()=>resources.filter(r=>r.kind==='campaign_channel'),[resources]);
+  const strategyRecords=useMemo(()=>resources.filter(r=>r.kind==='strategy'),[resources]);
+  const goalRecords=useMemo(()=>resources.filter(r=>r.kind==='goal'),[resources]);
+  const selectedStrategy=useMemo(()=>strategyRecords.find(r=>r.id===selectedStrategyId)||null,[strategyRecords,selectedStrategyId]);
+  const selectedGoal=useMemo(()=>goalRecords.find(r=>r.id===selectedGoalId)||null,[goalRecords,selectedGoalId]);
   const visible=useMemo(()=>{
     let items=resources;
     if(statusFilter)items=items.filter(r=>r.status===statusFilter);
@@ -136,8 +177,8 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
     const kind=kindOverride||(section==='brand'?brandItemKind:(RESOURCE_KIND[section]||'campaign'));
     setSaving(true);setError('');
     try{await apiClient.marketing.createResource({organizationId:activeOrganizationId,kind,name:newName.trim(),summary:newSummary.trim(),status:'draft'});setNewName('');setNewSummary('');setCreateOpen(false);setRefreshToken(n=>n+1);setNotice('Marketing item created.');}
-    catch(err){setError(ERROR_MESSAGE(err));}
-    finally{setSaving(false);}
+    catch(err){if(activeOrgRef.current===activeOrganizationId)setError(ERROR_MESSAGE(err));}
+    finally{if(activeOrgRef.current===activeOrganizationId)setSaving(false);}
   };
   const editResource=async(item:MarketingResourceRecord)=>{
     if(!activeOrganizationId)return;
@@ -247,6 +288,80 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
     setBrand({...brand,[key]:value.split(',').map(item=>item.trim()).filter(Boolean).slice(0,20)});
   };
 
+  const saveGoal=async()=>{
+    if(!activeOrganizationId||!canManageMarketing||!strategyGoal.trim())return;
+    setSaving(true);setError('');
+    try{
+      if(selectedGoal){
+        const result=await apiClient.marketing.updateResource(selectedGoal.id,{organizationId:activeOrganizationId,name:strategyGoal.trim().slice(0,160),summary:strategyGoal.trim(),status:'active'});
+        if(activeOrgRef.current===activeOrganizationId)setResources(current=>current.map(row=>row.id===result.data.id?result.data:row));
+      }else{
+        const result=await apiClient.marketing.createResource({organizationId:activeOrganizationId,kind:'goal',name:strategyGoal.trim().slice(0,160),summary:strategyGoal.trim(),details:strategyGoal.trim(),status:'active'});
+        if(activeOrgRef.current===activeOrganizationId){setResources(current=>[result.data,...current]);setSelectedGoalId(result.data.id);}
+      }
+      if(activeOrgRef.current===activeOrganizationId)setNotice('Marketing objective saved and approved for planning.');
+    }catch(err){if(activeOrgRef.current===activeOrganizationId)setError(ERROR_MESSAGE(err));}
+    finally{if(activeOrgRef.current===activeOrganizationId)setSaving(false);}
+  };
+  const runStrategyAi=async(task:'generate'|'review')=>{
+    if(!activeOrganizationId||!canChat||!strategyGoal.trim())return;
+    if(task==='generate'&&strategyMode==='autonomous'&&(!selectedGoal||selectedGoal.summary!==strategyGoal.trim())){setError('Save this objective first to approve it for autonomous strategy planning.');return;}
+    if(task==='review'&&!strategyDraft.trim()){setError('Load or generate a strategy before requesting a review.');return;}
+    setStrategyGenerating(true);setError('');setNotice('');setStrategyDraft('');
+    try{
+      const prompt=task==='review'
+        ? `Review this marketing strategy for the active organization. Use its business profile and any retrieved Knowledge Hub evidence. Do not fabricate performance. If no real performance observations are supplied, state that performance review is limited and make no claims about results.\n\nObjective: ${strategyGoal.trim()}\n\nUser-provided performance observations: ${performanceNotes.trim()||'None supplied; no campaign performance endpoint is connected.'}\n\nStrategy to review:\n${strategyDraft.trim().slice(0,8500)}\n\nReturn a concise Markdown review with evidence, unknowns, risks, and recommended revisions.`
+        : `Create a practical marketing strategy for the active organization. Use the saved company/brand profile, product and competitor records, and relevant retrieved Knowledge Hub citations. Do not claim external research was performed. Clearly label verified evidence, hypotheses, and unknowns. Do not invent market size, competitor facts, customer demand, prices, or baseline performance. If evidence is missing, say it is unavailable and recommend research as a next step. Budget allocations must sum to no more than the stated cap; if no cap is provided, do not invent amounts. KPIs must be measurable and must not invent baselines.\n\nObjective: ${strategyGoal.trim()}\nBudget cap: ${strategyBudget.trim()?`${activeBundle?.profile.currency||'USD'} ${strategyBudget.trim()}`:'Not specified'}\nPlanning horizon: ${strategyTimeline.trim()||'Not specified'}\nPlanning mode: ${strategyMode}\nCurrent strategy to revise (if any): ${strategyDraft.trim().slice(0,9000)||'None'}\n\nReturn an editable Markdown plan with these headings: Executive Summary; Objective and Assumptions; Target Audience and Personas; Competitor Analysis; Market Opportunities; Channel Recommendations; Budget Plan; KPIs (include baseline as Unknown when unavailable); Marketing Calendar; Campaign Recommendations; Evidence and Unknowns; Approval and Next Steps. Do not execute external actions. Budget recommendations are estimates; list line-item amounts and their sum so the user can check them against the cap.`;
+      let conversationId=strategyConversationId;
+      if(!conversationId){
+        const created=await apiClient.ai.createConversation({organizationId:activeOrganizationId,title:task==='review'?'Marketing strategy review':'Marketing strategy planning'});
+        conversationId=created.conversation.id;if(activeOrgRef.current!==activeOrganizationId)return;setStrategyConversationId(conversationId);
+      }
+      let failed=false;
+      let completed=false;
+      await apiClient.ai.streamMessage(conversationId,{content:prompt,mode:'auto'},{
+        onDelta:({text})=>{if(activeOrgRef.current===activeOrganizationId)setStrategyDraft(current=>current+text);},
+        onDone:({assistantMessage})=>{completed=true;if(activeOrgRef.current===activeOrganizationId)setStrategyDraft(assistantMessage.content);},
+        onError:({message})=>{failed=true;if(activeOrgRef.current===activeOrganizationId)setError(message);}
+      });
+      if(activeOrgRef.current===activeOrganizationId){if(!failed&&completed)setNotice(task==='review'?'Strategy review ready.':'Strategy draft ready. Review the evidence labels before saving.');
+      else if(!failed)setError('The AI response ended before a strategy was returned. Please retry.');}
+    }catch(err){if(activeOrgRef.current===activeOrganizationId)setError(ERROR_MESSAGE(err));}
+    finally{if(activeOrgRef.current===activeOrganizationId)setStrategyGenerating(false);}
+  };
+  const saveStrategy=async()=>{
+    if(!activeOrganizationId||!canManageMarketing||!strategyGoal.trim()||!strategyDraft.trim())return;
+    const name=strategyName.trim()||strategyGoal.trim().slice(0,160);
+    setSaving(true);setError('');
+    try{
+      const saved=selectedStrategy
+        ? await apiClient.marketing.updateResource(selectedStrategy.id,{organizationId:activeOrganizationId,name,summary:strategyGoal.trim(),details:strategyDraft.trim(),status:'draft'})
+        : await apiClient.marketing.createResource({organizationId:activeOrganizationId,kind:'strategy',name,summary:strategyGoal.trim(),details:strategyDraft.trim(),status:'draft',referenceIds:selectedGoalId?[selectedGoalId]:[]});
+      if(activeOrgRef.current===activeOrganizationId){setResources(current=>[saved.data,...current.filter(row=>row.id!==saved.data.id)]);setSelectedStrategyId(saved.data.id);setNotice('Strategy saved as a draft.');}
+    }catch(err){if(activeOrgRef.current===activeOrganizationId)setError(ERROR_MESSAGE(err));}
+    finally{if(activeOrgRef.current===activeOrganizationId)setSaving(false);}
+  };
+  const approveStrategy=async()=>{
+    if(!activeOrganizationId||!canManageMarketing||!selectedStrategy)return;
+    setSaving(true);setError('');
+    try{const result=await apiClient.marketing.updateResource(selectedStrategy.id,{organizationId:activeOrganizationId,status:'active'});if(activeOrgRef.current===activeOrganizationId){setResources(current=>current.map(row=>row.id===result.data.id?result.data:row));setNotice('Strategy marked approved.');}}
+    catch(err){if(activeOrgRef.current===activeOrganizationId)setError(ERROR_MESSAGE(err));}
+    finally{if(activeOrgRef.current===activeOrganizationId)setSaving(false);}
+  };
+  const createCampaignFromStrategy=async()=>{
+    if(!activeOrganizationId||!canManageMarketing||!selectedStrategy||selectedStrategy.status!=='active')return;
+    setSaving(true);setError('');
+    try{
+      await apiClient.marketing.createResource({organizationId:activeOrganizationId,kind:'campaign',name:selectedStrategy.name,summary:'Draft campaign created from approved strategy: '+selectedStrategy.summary,details:selectedStrategy.details||'',status:'draft',referenceIds:[selectedStrategy.id],tags:['origin:marketing-strategy']});
+      if(activeOrgRef.current===activeOrganizationId)setNotice('Draft campaign created from the approved strategy.');
+    }catch(err){if(activeOrgRef.current===activeOrganizationId)setError(ERROR_MESSAGE(err));}
+    finally{if(activeOrgRef.current===activeOrganizationId)setSaving(false);}
+  };
+  const loadStrategy=(item:MarketingResourceRecord)=>{
+    setSelectedStrategyId(item.id);setStrategyName(item.name);setStrategyGoal(item.summary);setStrategyDraft(item.details||'');
+    const goal=goalRecords.find(record=>item.referenceIds.includes(record.id));
+    setSelectedGoalId(goal?.id||'');setStrategyConversationId('');
+  };
   const goTo=(next:Section)=>{setSection(next);setError('');setNotice('');setCreateOpen(false);};
   const sectionLabel=SECTIONS.find(s=>s.id===section)?.label||'Marketing';
   const nonMarketingRoute:Partial<Record<Section,RouteId>>={integrations:'integrations',workflows:'workflows',analytics:'analytics',manager:'ai-workspace'};
@@ -325,8 +440,37 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
     <div className="sos-mkt-inline-actions"><Button loading={saving} onClick={()=>void saveSettings()}>Save Marketing settings</Button></div>
   </div>;
 
+  const renderStrategy=()=> <div className="sos-mkt-root">
+    <div className="sos-mkt-two-col">
+      <GlassCard className="sos-mkt-panel"><h2 className="sos-h2">Marketing objective</h2>
+        <label className="sos-mkt-strategy-field">Saved objective<select value={selectedGoalId} onChange={e=>{const id=e.target.value;setSelectedGoalId(id);setStrategyConversationId('');const selected=goalRecords.find(goal=>goal.id===id);if(selected)setStrategyGoal(selected.summary);}}><option value="">New objective</option>{goalRecords.map(goal=><option key={goal.id} value={goal.id}>{goal.name}</option>)}</select></label>
+        <label className="sos-mkt-strategy-field">Objective<textarea rows={4} maxLength={1000} value={strategyGoal} onChange={e=>{const value=e.target.value;setStrategyGoal(value);setStrategyConversationId('');if(selectedStrategy&&selectedStrategy.summary!==value){setSelectedStrategyId('');setStrategyName('');setStrategyDraft('');}}} placeholder="Describe the business outcome you want to achieve"/></label>
+        <label className="sos-mkt-strategy-field">Strategy name<input maxLength={160} value={strategyName} onChange={e=>setStrategyName(e.target.value)} placeholder="Optional; defaults to the objective"/></label>
+        <div className="sos-mkt-two-col">
+          <label className="sos-mkt-strategy-field">Planning mode<select value={strategyMode} onChange={e=>setStrategyMode(e.target.value as 'assistant'|'autonomous')}><option value="assistant">Assistant</option><option value="autonomous">Autonomous</option></select></label>
+          <label className="sos-mkt-strategy-field">Planning horizon<input value={strategyTimeline} maxLength={80} onChange={e=>setStrategyTimeline(e.target.value)} placeholder="e.g. 90 days"/></label>
+        </div>
+        <label className="sos-mkt-strategy-field">Budget cap (${activeBundle?.profile.currency||'USD'})<input type="number" min="0" step="0.01" value={strategyBudget} onChange={e=>setStrategyBudget(e.target.value)} placeholder="Leave blank if undecided"/></label>
+        {strategyMode==='autonomous'&&<p className="sos-mkt-notice">Autonomous planning requires a saved, approved objective. This flow only drafts plans; it does not launch campaigns or spend money.</p>}
+        {!canChat&&<p className="sos-mkt-error">AI chat permission is required to generate or review a strategy.</p>}
+        <div className="sos-mkt-inline-actions"><Button variant="outline" loading={saving} disabled={!canManageMarketing||!strategyGoal.trim()} onClick={()=>void saveGoal()}>Save objective</Button><Button loading={strategyGenerating} disabled={!canChat||saving||!strategyGoal.trim()||(strategyMode==='autonomous'&&(!selectedGoal||selectedGoal.summary!==strategyGoal.trim()))} onClick={()=>void runStrategyAi('generate')}>{strategyDraft?'Revise with AI':'Generate strategy'}</Button></div>
+      </GlassCard>
+      <GlassCard className="sos-mkt-panel"><div className="sos-mkt-panel-head"><h2 className="sos-h2">Saved strategies</h2><Button size="sm" variant="outline" disabled={loading} onClick={()=>setRefreshToken(value=>value+1)}><RefreshCw size={14}/> Refresh</Button></div>
+        {loading?<p className="sub">Loading saved strategies…</p>:strategyRecords.length?strategyRecords.map(item=><button type="button" key={item.id} className="sos-mkt-strategy-saved" onClick={()=>loadStrategy(item)}><span><strong>{item.name}</strong><small>{item.summary}</small></span><StatusTag status={item.status==='active'?'ok':item.status==='draft'?'wa':'off'} label={item.status==='active'?'approved':item.status}/></button>):<p className="sub">No saved strategies yet. Generate and save one to begin.</p>}
+      </GlassCard>
+    </div>
+    <GlassCard className="sos-mkt-panel"><div className="sos-mkt-panel-head"><div><h2 className="sos-h2">Strategy draft</h2><p className="sub">Uses the existing AI chat with automatic Orchestrator routing when available, plus the saved brand profile and organization Knowledge Hub. Market information without source evidence is marked as unknown or a hypothesis.</p></div><div className="sos-mkt-inline-actions">
+      <Button size="sm" variant="outline" loading={strategyGenerating} disabled={!canChat||!strategyDraft.trim()} onClick={()=>void runStrategyAi('review')}>Review performance</Button>
+    </div></div>
+      <label className="sos-mkt-strategy-field">Editable strategy<textarea className="sos-mkt-strategy-editor" maxLength={20000} value={strategyDraft} onChange={e=>setStrategyDraft(e.target.value)} placeholder="Generate a strategy or write/edit one here. Evidence, assumptions, and unknowns should remain clearly labeled."/></label>
+      <div className="sos-mkt-inline-actions"><Button loading={saving} disabled={!canManageMarketing||!strategyGoal.trim()||!strategyDraft.trim()} onClick={()=>void saveStrategy()}>Save draft</Button>{selectedStrategy&&selectedStrategy.status!=='active'&&<Button variant="outline" loading={saving} disabled={!canManageMarketing} onClick={()=>void approveStrategy()}>Approve strategy</Button>}{selectedStrategy?.status==='active'&&<StatusTag status="ok" label="Approved"/>}<Button variant="outline" loading={saving} disabled={!canManageMarketing||!selectedStrategy||selectedStrategy.status!=='active'} onClick={()=>void createCampaignFromStrategy()}>Convert to draft campaign</Button></div>
+    </GlassCard>
+    <GlassCard className="sos-mkt-panel"><h2 className="sos-h2">Performance review inputs</h2><p className="sub">Marketing performance endpoints are not available yet. Add actual results from your reporting tools; if left blank, the review will state that evidence is unavailable.</p><label className="sos-mkt-strategy-field">Observed results<textarea rows={3} maxLength={3000} value={performanceNotes} onChange={e=>setPerformanceNotes(e.target.value)} placeholder="Paste verified outcomes or leave blank"/></label></GlassCard>
+  </div>;
+
   let body: ReactNode;
-  if(section==='brand')body=renderBrandKnowledge();
+  if(section==='strategy')body=renderStrategy();
+  else if(section==='brand')body=renderBrandKnowledge();
   else if(section==='overview')body=renderOverview();
   else if(section==='settings')body=renderSettings();
   else if(['media-studio','youtube','workflows','analytics','manager','integrations'].includes(section))body=section==='integrations'?<GlassCard className="sos-mkt-panel"><p className="sub">Manage provider connections using the existing organization integration system.</p><Button onClick={()=>onNavigate('integrations')}>Open Integrations</Button></GlassCard>:renderUnavailable();
