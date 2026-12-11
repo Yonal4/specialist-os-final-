@@ -5523,3 +5523,11 @@
 .sos-mkt-error { padding:12px 14px; border-radius:12px; color:#991b1b; border:1px solid rgba(185,28,28,.2); background:rgba(254,226,226,.72); font-size:13px; }
 @media(max-width:920px) { .sos-mkt-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:640px) { .sos-mkt-kpis,.sos-mkt-two-col,.sos-mkt-form { grid-template-columns:1fr; } .sos-mkt-row { align-items:flex-start; flex-direction:column; } .sos-mkt-row-actions { align-self:flex-end; } }
+
+
+/* Brand and Business Knowledge */
+.sos-mkt-brand-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.sos-mkt-brand-assets { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; }
+.sos-mkt-brand-help { font-size:12px; line-height:1.5; color:var(--t2); }
+.sos-mkt-form input[type="color"] { min-height:42px; padding:4px; }
+@media (max-width:640px) { .sos-mkt-brand-actions { align-items:stretch; flex-direction:column; } }
