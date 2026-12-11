@@ -2330,7 +2330,7 @@ export * from './sales';
 
 
 export type MarketingResourceKind =
-  | 'goal' | 'strategy' | 'campaign' | 'campaign_channel' | 'content_item'
+  | 'goal' | 'strategy' | 'campaign' | 'campaign_channel' | 'content_item' | 'product_service' | 'competitor'
   | 'media_asset' | 'social_account' | 'email_campaign' | 'contact'
   | 'audience_segment' | 'lead' | 'analytics';
 export type MarketingResourceStatus = 'draft' | 'active' | 'paused' | 'archived' | 'completed';
@@ -2367,6 +2367,13 @@ export interface MarketingBrandProfileRecord {
   websiteUrl: string;
   industry: string;
   audienceSummary: string;
+  companyDescription: string;
+  targetMarkets: string[];
+  customerProfiles: string[];
+  pricingInformation: string;
+  uniqueSellingPropositions: string[];
+  brandGuidelines: string;
+  brandImageAssetIds: string[];
   voiceTraits: string[];
   prohibitedClaims: string[];
   primaryColor: string;
