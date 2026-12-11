@@ -70,7 +70,7 @@ export function updateMarketingResource(params: {
   organizationId: string;
   userId: string;
   id: string;
-  patch: Partial<Pick<MarketingResourceRecord, 'name' | 'summary' | 'status' | 'tags' | 'referenceIds'>>;
+  patch: Partial<Pick<MarketingResourceRecord, 'name' | 'summary' | 'details' | 'status' | 'tags' | 'referenceIds'>>;
 }) {
   const access = requireMarketingPermission(params.organizationId, params.userId, 'marketing:manage');
   const updated = marketingStore.update(params.organizationId, params.id, params.userId, params.patch);
