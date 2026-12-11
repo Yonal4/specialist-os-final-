@@ -5,6 +5,7 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'ai-workspace', label: 'AI Workspace', description: 'Chat and collaborate with AI specialists' },
   { id: 'company-workspace', label: 'Company Workspace', description: 'Shared department queues & tasks' },
   { id: 'sales-customers', label: 'Sales & Customers', description: 'CRM, leads, pipeline, messages, follow-ups & reports' },
+  { id: 'marketing', label: 'Marketing', description: 'Campaigns, content, audiences & marketing automation' },
   { id: 'agents', label: 'AI Agents', description: 'Specialized agents working across tools' },
   { id: 'knowledge', label: 'Knowledge Hub', description: 'Documents your agents learn from' },
   { id: 'documents', label: 'Documents', description: 'Upload files to extract and verify' },
