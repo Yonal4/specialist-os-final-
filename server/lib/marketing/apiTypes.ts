@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const MARKETING_RESOURCE_KINDS = [
-  'goal', 'strategy', 'campaign', 'campaign_channel', 'content_item',
+  'goal', 'strategy', 'campaign', 'campaign_channel', 'content_item', 'product_service', 'competitor',
   'media_asset', 'social_account', 'email_campaign', 'contact',
   'audience_segment', 'lead', 'analytics',
 ] as const;
@@ -76,6 +76,13 @@ export const marketingBrandProfileInputSchema = z.object({
   websiteUrl: z.string().trim().max(300).refine((value) => !value || /^https?:\/\//i.test(value), 'Enter a valid website URL.'),
   industry: z.string().trim().max(100).default(''),
   audienceSummary: z.string().trim().max(1000).default(''),
+  companyDescription: z.string().trim().max(2000).default(''),
+  targetMarkets: labelListSchema.default([]),
+  customerProfiles: labelListSchema.default([]),
+  pricingInformation: z.string().trim().max(2000).default(''),
+  uniqueSellingPropositions: labelListSchema.default([]),
+  brandGuidelines: z.string().trim().max(4000).default(''),
+  brandImageAssetIds: z.array(tenantIdSchema).max(30).default([]),
   voiceTraits: labelListSchema.default([]),
   prohibitedClaims: labelListSchema.default([]),
   primaryColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
