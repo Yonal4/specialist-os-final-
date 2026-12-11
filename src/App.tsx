@@ -17,6 +17,7 @@ import { ActivityPage } from './pages/ActivityPage';
 import { AnalyticsPage } from './pages/AnalyticsPage';
 import { BillingPage } from './pages/BillingPage';
 import { SalesPage } from './pages/SalesPage';
+import { MarketingPage } from './pages/MarketingPage';
 import { TeamPage } from './pages/TeamPage';
 import {
   HelpPage,
@@ -35,6 +36,7 @@ const VALID_ROUTES = new Set<RouteId>([
   'ai-workspace',
   'company-workspace',
   'sales-customers',
+  'marketing',
   'agents',
   'knowledge',
   'documents',
@@ -97,6 +99,7 @@ const ROUTE_TITLES: Record<RouteId, string> = {
   'ai-workspace': 'AI Workspace | Specialist OS',
   'company-workspace': 'Company Workspace | Specialist OS',
   'sales-customers': 'Sales & Customers | Specialist OS',
+  marketing: 'Marketing | Specialist OS',
   agents: 'AI Agents | Specialist OS',
   knowledge: 'Knowledge Hub | Specialist OS',
   documents: 'Documents | Specialist OS',
@@ -208,6 +211,8 @@ function AuthenticatedApp() {
             onNavigate={navigate}
           />
         );
+      case 'marketing':
+        return <MarketingPage onNavigate={navigate} />;
       case 'agents':
         return <AgentsPage />;
       case 'knowledge':
