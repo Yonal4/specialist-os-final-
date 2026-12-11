@@ -28,3 +28,12 @@ The existing business modules persist their server-side records in atomic JSON s
 ## Deferred work
 
 Campaign execution, contact consent management, provider connections, media generation jobs, analytics aggregation, and durable scheduling remain for later stages. No provider integration is reported as connected.
+
+
+## Brand and business knowledge
+
+The Marketing brand profile stores company description, products and services overview, target markets, customer profiles, pricing information, unique selling propositions, voice traits, guidelines, restrictions, and brand colors. Product/service and competitor catalog entries use the shared Marketing resource API and organization-scoped records.
+
+Brand and business reference files, including supported image formats, use the existing Knowledge Hub. Marketing users with Knowledge Hub management access can create the organization-scoped “Marketing Reference” collection, upload files, review processing status, and retrieve relevant passages. The existing Knowledge Hub retrieval helper remains the source of indexed document citations; Marketing does not create a second document or search store.
+
+For organization-scoped marketing requests, the AI routes load the saved Marketing profile and catalog only when the requester also has `marketing:view`. The AI orchestrator keeps using the existing tenant-scoped Knowledge Hub citations. Personal-scope conversations do not receive Marketing profile data.
