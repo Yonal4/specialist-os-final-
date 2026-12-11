@@ -1,0 +1,194 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
+import { ArrowRight, BarChart3, CalendarDays, Megaphone, Plus, RefreshCw, Sparkles, Trash2 } from 'lucide-react';
+import { Button, EmptyState, GlassCard, PageHeader, StatusTag } from '../components/ui';
+import { useWorkspace } from '../contexts/WorkspaceContext';
+import { ApiClientError, apiClient } from '../lib/api';
+import type { MarketingBrandProfileRecord, MarketingResourceKind, MarketingResourceRecord, MarketingResourceStatus, MarketingSettingsRecord, RouteId } from '../types';
+
+type Section = 'overview' | 'strategy' | 'campaigns' | 'content' | 'media-studio' | 'library' | 'social' | 'youtube' | 'email' | 'leads' | 'workflows' | 'analytics' | 'manager' | 'integrations' | 'settings';
+const SECTIONS: { id: Section; label: string }[] = [{"id":"overview","label":"Overview"},{"id":"strategy","label":"Marketing Strategy"},{"id":"campaigns","label":"Campaigns"},{"id":"content","label":"Content Studio"},{"id":"media-studio","label":"AI Media Studio"},{"id":"library","label":"Media Library"},{"id":"social","label":"Social Media"},{"id":"youtube","label":"YouTube"},{"id":"email","label":"Email Marketing"},{"id":"leads","label":"Leads & Audiences"},{"id":"workflows","label":"Automation Workflows"},{"id":"analytics","label":"Analytics & Reports"},{"id":"manager","label":"AI Marketing Manager"},{"id":"integrations","label":"Integrations"},{"id":"settings","label":"Settings"}];
+const RESOURCE_KIND: Partial<Record<Section, MarketingResourceKind>> = {
+  strategy:'strategy', campaigns:'campaign', content:'content_item', library:'media_asset',
+  social:'social_account', email:'email_campaign', leads:'lead',
+};
+const UNAVAILABLE: Partial<Record<Section,string>> = {
+  'media-studio':'AI image/video generation is not connected to a provider yet.',
+  youtube:'YouTube account publishing and performance data are not available yet.',
+  workflows:'Marketing-specific workflow templates and runs are not available yet.',
+  analytics:'The Marketing API does not yet provide reach, engagement, conversions, spend, or campaign time-series data.',
+  manager:'The AI workspace is available, but marketing-specific autonomous actions are not yet wired to the orchestrator.',
+};
+const DEFAULT_SETTINGS = (organizationId:string): MarketingSettingsRecord => ({
+  organizationId, enabled:true, defaultMode:'assistant', approvalRequiredForExternalWrites:true,
+  autonomyBudget:{currency:'USD',perOperationLimitMinor:0,rollingPeriodLimitMinor:0,rollingPeriodDays:30},
+  allowedChannels:[], updatedAt:''
+});
+const DEFAULT_BRAND = (organizationId:string, brandName=''): MarketingBrandProfileRecord => ({
+  organizationId,brandName,tagline:'',websiteUrl:'',industry:'',audienceSummary:'',
+  voiceTraits:[],prohibitedClaims:[],primaryColor:'#7047F5',secondaryColor:'#FFFFFF',
+  logoAssetId:'',createdAt:'',updatedAt:''
+});
+const ERROR_MESSAGE = (error:unknown) => error instanceof ApiClientError ? error.message : error instanceof Error ? error.message : 'Unable to load Marketing data.';
+
+export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
+  const {activeOrganizationId,activeBundle}=useWorkspace();
+  const [section,setSection]=useState<Section>('overview');
+  const [resources,setResources]=useState<MarketingResourceRecord[]>([]);
+  const [loading,setLoading]=useState(false);
+  const [saving,setSaving]=useState(false);
+  const [error,setError]=useState('');
+  const [notice,setNotice]=useState('');
+  const [query,setQuery]=useState('');
+  const [statusFilter,setStatusFilter]=useState('');
+  const [campaignFilter,setCampaignFilter]=useState('');
+  const [channelFilter,setChannelFilter]=useState('');
+  const [fromDate,setFromDate]=useState('');
+  const [toDate,setToDate]=useState('');
+  const [createOpen,setCreateOpen]=useState(false);
+  const [newName,setNewName]=useState('');
+  const [newSummary,setNewSummary]=useState('');
+  const [refreshToken,setRefreshToken]=useState(0);
+  const [settings,setSettings]=useState<MarketingSettingsRecord|null>(null);
+  const [brand,setBrand]=useState<MarketingBrandProfileRecord|null>(null);
+
+  const load = useCallback(async()=>{
+    if(!activeOrganizationId){setResources([]);return;}
+    const kind=RESOURCE_KIND[section];
+    if(!kind && section!=='overview' && section!=='leads'){setResources([]);return;}
+    setLoading(true);setError('');setNotice('');
+    try {
+      const result=await apiClient.marketing.resources({organizationId:activeOrganizationId,kind,pageSize:100});
+      let records=result.data;
+      for(let page=2;page<=result.pagination.totalPages;page++){
+        const next=await apiClient.marketing.resources({organizationId:activeOrganizationId,kind,page,pageSize:100});
+        records=records.concat(next.data);
+      }
+      setResources(records);
+    } catch(err) { setError(ERROR_MESSAGE(err)); }
+    finally { setLoading(false); }
+  },[activeOrganizationId,section,refreshToken]);
+
+  useEffect(()=>{void load();},[load]);
+  useEffect(()=>{
+    if(section!=='settings'||!activeOrganizationId)return;
+    let live=true;
+    setLoading(true);setError('');
+    Promise.all([apiClient.marketing.getSettings(activeOrganizationId),apiClient.marketing.getBrandProfile(activeOrganizationId)])
+      .then(([s,b])=>{if(live){setSettings(s.data||DEFAULT_SETTINGS(activeOrganizationId));setBrand(b.data||DEFAULT_BRAND(activeOrganizationId,activeBundle?.organization.name||''));}})
+      .catch(err=>{if(live)setError(ERROR_MESSAGE(err));})
+      .finally(()=>{if(live)setLoading(false);});
+    return ()=>{live=false;};
+  },[section,activeOrganizationId,refreshToken]);
+
+  const campaigns=useMemo(()=>resources.filter(r=>r.kind==='campaign'),[resources]);
+  const channelRecords=useMemo(()=>resources.filter(r=>r.kind==='campaign_channel'),[resources]);
+  const visible=useMemo(()=>{
+    let items=resources;
+    if(statusFilter)items=items.filter(r=>r.status===statusFilter);
+    if(query.trim()){const q=query.trim().toLowerCase();items=items.filter(r=>r.name.toLowerCase().includes(q)||r.summary.toLowerCase().includes(q)||r.tags.some(t=>t.toLowerCase().includes(q)));}
+    if(fromDate)items=items.filter(r=>new Date(r.createdAt)>=new Date(fromDate+'T00:00:00'));
+    if(toDate)items=items.filter(r=>new Date(r.createdAt)<new Date(toDate+'T23:59:59'));
+    if(campaignFilter)items=items.filter(r=>r.id===campaignFilter||r.referenceIds.includes(campaignFilter));
+    if(channelFilter)items=items.filter(r=>r.tags.includes(channelFilter)||channelRecords.some(channel=>channel.name===channelFilter&&channel.referenceIds.includes(r.id)));
+    return items;
+  },[resources,statusFilter,query,fromDate,toDate,campaignFilter,channelFilter,channelRecords]);
+
+  const createResource=async()=>{
+    if(!activeOrganizationId||!newName.trim())return;
+    const kind=RESOURCE_KIND[section]||'campaign';
+    setSaving(true);setError('');
+    try{await apiClient.marketing.createResource({organizationId:activeOrganizationId,kind,name:newName.trim(),summary:newSummary.trim(),status:'draft'});setNewName('');setNewSummary('');setCreateOpen(false);setRefreshToken(n=>n+1);setNotice('Marketing item created.');}
+    catch(err){setError(ERROR_MESSAGE(err));}
+    finally{setSaving(false);}
+  };
+  const removeResource=async(item:MarketingResourceRecord)=>{
+    if(!activeOrganizationId||!window.confirm('Delete this Marketing item? This cannot be undone.'))return;
+    setSaving(true);setError('');
+    try{await apiClient.marketing.deleteResource(activeOrganizationId,item.id);setResources(v=>v.filter(r=>r.id!==item.id));setNotice('Marketing item deleted.');}
+    catch(err){setError(ERROR_MESSAGE(err));}
+    finally{setSaving(false);}
+  };
+  const saveSettings=async()=>{
+    if(!settings||!brand)return;
+    setSaving(true);setError('');
+    try{
+      await apiClient.marketing.saveSettings({
+        organizationId:settings.organizationId, enabled:settings.enabled,
+        defaultMode:settings.defaultMode,
+        approvalRequiredForExternalWrites:settings.approvalRequiredForExternalWrites,
+        autonomyBudget:settings.autonomyBudget, allowedChannels:settings.allowedChannels
+      });
+      await apiClient.marketing.saveBrandProfile({
+        organizationId:brand.organizationId, brandName:brand.brandName, tagline:brand.tagline,
+        websiteUrl:brand.websiteUrl, industry:brand.industry, audienceSummary:brand.audienceSummary,
+        voiceTraits:brand.voiceTraits, prohibitedClaims:brand.prohibitedClaims,
+        primaryColor:brand.primaryColor, secondaryColor:brand.secondaryColor, logoAssetId:brand.logoAssetId
+      });
+      setNotice('Marketing settings and brand profile saved.');
+    }catch(err){setError(ERROR_MESSAGE(err));}
+    finally{setSaving(false);}
+  };
+
+  const goTo=(next:Section)=>{setSection(next);setError('');setNotice('');setCreateOpen(false);};
+  const sectionLabel=SECTIONS.find(s=>s.id===section)?.label||'Marketing';
+  const nonMarketingRoute:Partial<Record<Section,RouteId>>={integrations:'integrations',workflows:'workflows',analytics:'analytics',manager:'ai-workspace'};
+  const counts={
+    campaigns:resources.filter(r=>r.kind==='campaign').length,
+    activeCampaigns:resources.filter(r=>r.kind==='campaign'&&r.status==='active').length,
+    leads:resources.filter(r=>r.kind==='lead').length,
+    strategies:resources.filter(r=>r.kind==='strategy').length
+  };
+
+  const renderUnavailable=()=>{
+    const route=nonMarketingRoute[section];
+    return <GlassCard className="sos-mkt-panel"><div className="sos-mkt-notice">{UNAVAILABLE[section]||'This channel is prepared in the Marketing catalog, but provider execution is not configured yet.'}</div>{route&&<Button variant="outline" onClick={()=>onNavigate(route)}>Open {route==='ai-workspace'?'AI Workspace':route==='analytics'?'Analytics':route==='workflows'?'Workflows':'Integrations'} <ArrowRight size={15}/></Button>}</GlassCard>;
+  };
+  const renderItems=(items:MarketingResourceRecord[])=><div className="sos-mkt-list">{items.map(item=><div className="sos-mkt-row" key={item.id}><div><div className="sos-mkt-row-title">{item.name}</div><div className="sos-mkt-row-sub">{item.summary||'No description added.'}{item.tags.length>0?' · '+item.tags.join(', '):''}</div><div className="sos-mkt-row-sub">Updated {new Date(item.updatedAt).toLocaleDateString()}</div></div><div className="sos-mkt-row-actions"><StatusTag status={item.status==='active'?'ok':item.status==='draft'?'wa':item.status==='paused'?'wa':'off'} label={item.status}/><Button size="sm" variant="outline" disabled={saving} onClick={()=>void removeResource(item)} aria-label={'Delete '+item.name}><Trash2 size={14}/></Button></div></div>)}</div>;
+  const renderCreate=()=>createOpen&&<GlassCard className="sos-mkt-panel"><h2 className="sos-h2">Create {sectionLabel.replace(/s$/,'')}</h2><div className="sos-mkt-form"><label>Name<input value={newName} maxLength={160} onChange={e=>setNewName(e.target.value)} /></label><label className="wide">Summary<textarea value={newSummary} maxLength={1000} rows={3} onChange={e=>setNewSummary(e.target.value)} /></label></div><div className="sos-mkt-inline-actions"><Button loading={saving} disabled={!newName.trim()} onClick={()=>void createResource()}>Create draft</Button><Button variant="outline" onClick={()=>setCreateOpen(false)}>Cancel</Button></div></GlassCard>;
+
+  const renderOverview=()=> <div className="sos-mkt-root">
+    <div className="sos-mkt-filterbar">
+      <label>Created from<input type="date" value={fromDate} onChange={e=>setFromDate(e.target.value)}/></label>
+      <label>Created to<input type="date" value={toDate} onChange={e=>setToDate(e.target.value)}/></label>
+      <label>Campaign<select value={campaignFilter} onChange={e=>setCampaignFilter(e.target.value)}><option value="">All campaigns</option>{campaigns.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+      <label>Channel<select value={channelFilter} onChange={e=>setChannelFilter(e.target.value)}><option value="">All channels</option>{Array.from(new Set([...channelRecords.map(r=>r.name),...resources.flatMap(r=>r.tags)])).map(t=><option key={t} value={t}>{t}</option>)}</select></label>
+      <Button size="sm" variant="outline" onClick={()=>{setFromDate('');setToDate('');setCampaignFilter('');setChannelFilter('');}}>Clear filters</Button>
+    </div>
+    <div className="sos-mkt-kpis">
+      <GlassCard className="sos-mkt-kpi"><div className="sos-mkt-kpi-label">Active campaigns</div><div className="sos-mkt-kpi-value">{counts.activeCampaigns}</div></GlassCard>
+      <GlassCard className="sos-mkt-kpi"><div className="sos-mkt-kpi-label">Campaign records in view</div><div className="sos-mkt-kpi-value">{counts.campaigns}</div></GlassCard>
+      <GlassCard className="sos-mkt-kpi"><div className="sos-mkt-kpi-label">Lead records in view</div><div className="sos-mkt-kpi-value">{counts.leads}</div></GlassCard>
+      <GlassCard className="sos-mkt-kpi"><div className="sos-mkt-kpi-label">Reach / engagement / conversion / spend</div><div className="sos-mkt-kpi-value" style={{fontSize:15}}>Not available</div></GlassCard>
+    </div>
+    <div className="sos-mkt-two-col">
+      <GlassCard className="sos-mkt-panel"><h2 className="sos-h2">Campaign records</h2>{campaigns.length?<div className="sos-mkt-list">{campaigns.map(c=><div className="sos-mkt-row" key={c.id}><span className="sos-mkt-row-title">{c.name}</span><StatusTag status={c.status==='active'?'ok':c.status==='draft'?'wa':'off'} label={c.status}/></div>)}</div>:<p className="sub">No campaign records yet. Add a campaign to begin tracking it here.</p>}<div className="sos-mkt-notice"><BarChart3 size={15}/> Performance charts appear when the backend provides real campaign metrics.</div></GlassCard>
+      <GlassCard className="sos-mkt-panel"><h2 className="sos-h2">Recent marketing activity</h2>{visible.length?renderItems(visible.slice(0,5)):<p className="sub">No matching Marketing records in this organization.</p>}<div className="sos-mkt-inline-actions"><Button size="sm" onClick={()=>goTo('campaigns')}><Plus size={15}/> New campaign</Button><Button size="sm" variant="outline" onClick={()=>goTo('content')}>Create content</Button></div></GlassCard>
+    </div>
+    <GlassCard className="sos-mkt-panel"><h2 className="sos-h2">Scheduled campaigns & pending approvals</h2><p className="sub">The current Marketing API does not expose schedules or approval queue records. No estimates are shown here.</p></GlassCard>
+    <GlassCard className="sos-mkt-panel"><h2 className="sos-h2">AI recommendations</h2><p className="sub">Recommendations are not available until campaign performance data is connected.</p><Button variant="outline" onClick={()=>onNavigate('ai-workspace')}><Sparkles size={15}/> Open AI Workspace</Button></GlassCard>
+  </div>;
+
+  const renderSettings=()=>!settings||!brand?<p className="sub">Loading organization Marketing settings…</p>:<div className="sos-mkt-two-col">
+    <GlassCard className="sos-mkt-panel"><h2 className="sos-h2">Marketing operation</h2><label className="sos-mkt-row"><span>Marketing module enabled</span><input type="checkbox" checked={settings.enabled} onChange={e=>setSettings({...settings,enabled:e.target.checked})}/></label><label className="sos-mkt-row"><span>Require approval before external writes</span><input type="checkbox" checked={settings.approvalRequiredForExternalWrites} onChange={e=>setSettings({...settings,approvalRequiredForExternalWrites:e.target.checked})}/></label><label className="sos-mkt-filterbar">Default mode<select value={settings.defaultMode} onChange={e=>setSettings({...settings,defaultMode:e.target.value as 'assistant'|'autonomous'})}><option value="assistant">Assistant</option><option value="autonomous">Autonomous</option></select></label><p className="sub">Autonomy budget defaults remain zero until you configure them through the API. External actions still require approval.</p></GlassCard>
+    <GlassCard className="sos-mkt-panel"><h2 className="sos-h2">Brand profile</h2><div className="sos-mkt-form"><label>Brand name<input value={brand.brandName} onChange={e=>setBrand({...brand,brandName:e.target.value})}/></label><label>Industry<input value={brand.industry} onChange={e=>setBrand({...brand,industry:e.target.value})}/></label><label>Website<input value={brand.websiteUrl} placeholder="https://" onChange={e=>setBrand({...brand,websiteUrl:e.target.value})}/></label><label>Tagline<input value={brand.tagline} onChange={e=>setBrand({...brand,tagline:e.target.value})}/></label><label className="wide">Audience summary<textarea rows={3} value={brand.audienceSummary} onChange={e=>setBrand({...brand,audienceSummary:e.target.value})}/></label></div></GlassCard>
+    <div className="sos-mkt-inline-actions"><Button loading={saving} onClick={()=>void saveSettings()}>Save Marketing settings</Button></div>
+  </div>;
+
+  let body: ReactNode;
+  if(section==='overview')body=renderOverview();
+  else if(section==='settings')body=renderSettings();
+  else if(['media-studio','youtube','workflows','analytics','manager','integrations'].includes(section))body=section==='integrations'?<GlassCard className="sos-mkt-panel"><p className="sub">Manage provider connections using the existing organization integration system.</p><Button onClick={()=>onNavigate('integrations')}>Open Integrations</Button></GlassCard>:renderUnavailable();
+  else body=<div className="sos-mkt-root">
+    <div className="sos-mkt-filterbar"><label>Search<input type="search" placeholder="Search name, summary, tags" value={query} onChange={e=>setQuery(e.target.value)}/></label><label>Status<select value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="">All statuses</option>{['draft','active','paused','archived','completed'].map(s=><option key={s}>{s}</option>)}</select></label><Button size="sm" variant="outline" onClick={()=>setRefreshToken(n=>n+1)}><RefreshCw size={14}/> Refresh</Button><Button size="sm" onClick={()=>setCreateOpen(true)}><Plus size={14}/> New {sectionLabel.replace(/s$/,'')}</Button></div>
+    {renderCreate()}
+    {loading?<GlassCard className="sos-mkt-panel"><p className="sub">Loading organization Marketing records…</p></GlassCard>:visible.length?renderItems(visible):<EmptyState icon={<Megaphone size={20}/>} title={'No '+sectionLabel.toLowerCase()+' yet'} description="Create a real organization Marketing record to get started." actionLabel="Create first item" onAction={()=>setCreateOpen(true)}/>}
+  </div>;
+
+  return <div className="sos-mkt-root">
+    <PageHeader title={section==='overview'?'Marketing':sectionLabel} subtitle={activeBundle?.organization.name ? `Marketing workspace · ${activeBundle.organization.name}` : 'Marketing workspace'} actions={<Button size="sm" variant="outline" onClick={()=>setRefreshToken(n=>n+1)} disabled={loading}><RefreshCw size={14}/> Refresh</Button>}/>
+    <nav className="sos-mkt-subnav" aria-label="Marketing sections">{SECTIONS.map(item=><button type="button" key={item.id} className={'sos-mkt-tab '+(section===item.id?'on':'')} aria-current={section===item.id?'page':undefined} onClick={()=>goTo(item.id)}>{item.label}</button>)}</nav>
+    {error&&<div className="sos-mkt-error" role="alert">{error}</div>}{notice&&<div className="sos-mkt-notice" role="status">{notice}</div>}
+    {!activeOrganizationId?<EmptyState title="Select an organization" description="Choose an organization workspace to view and manage Marketing records."/>:body}
+  </div>;
+}
