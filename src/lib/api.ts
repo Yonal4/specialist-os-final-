@@ -54,6 +54,11 @@ import type {
   KnowledgeSourceRecord,
   MembershipStatus,
   MessageFeedback,
+  MarketingBrandProfileRecord,
+  MarketingResourceKind,
+  MarketingResourceRecord,
+  MarketingResourceStatus,
+  MarketingSettingsRecord,
   OrchestrationExecutionLog,
   OrchestrationStepRecord,
   OrchestrationTaskBundle,
@@ -2363,6 +2368,32 @@ export const apiClient = {
           body: JSON.stringify(payload),
         }
       ),
+  },
+
+  marketing: {
+    resources: (params: { organizationId: string; kind?: MarketingResourceKind; status?: MarketingResourceStatus; q?: string; page?: number; pageSize?: number }) => {
+      const qs = new URLSearchParams({ organizationId: params.organizationId });
+      if (params.kind) qs.set('kind', params.kind);
+      if (params.status) qs.set('status', params.status);
+      if (params.q) qs.set('q', params.q);
+      qs.set('page', String(params.page || 1));
+      qs.set('pageSize', String(params.pageSize || 100));
+      return apiRequest<{ data: MarketingResourceRecord[]; pagination: { total: number; page: number; pageSize: number; totalPages: number } }>(`/api/v1/marketing/resources?${qs.toString()}`, { method: 'GET' });
+    },
+    createResource: (payload: { organizationId: string; kind: MarketingResourceKind; name: string; summary?: string; status?: MarketingResourceStatus; tags?: string[]; referenceIds?: string[] }) =>
+      apiRequest<{ data: MarketingResourceRecord }>('/api/v1/marketing/resources', { method: 'POST', body: JSON.stringify(payload) }),
+    updateResource: (resourceId: string, payload: { organizationId: string; name?: string; summary?: string; status?: MarketingResourceStatus; tags?: string[]; referenceIds?: string[] }) =>
+      apiRequest<{ data: MarketingResourceRecord }>(`/api/v1/marketing/resources/${encodeURIComponent(resourceId)}`, { method: 'PATCH', body: JSON.stringify(payload) }),
+    deleteResource: (organizationId: string, resourceId: string) =>
+      apiRequest<void>(`/api/v1/marketing/resources/${encodeURIComponent(resourceId)}?organizationId=${encodeURIComponent(organizationId)}`, { method: 'DELETE' }),
+    getSettings: (organizationId: string) =>
+      apiRequest<{ data: MarketingSettingsRecord }>(`/api/v1/marketing/settings?organizationId=${encodeURIComponent(organizationId)}`, { method: 'GET' }),
+    saveSettings: (payload: Omit<MarketingSettingsRecord, 'updatedAt'>) =>
+      apiRequest<{ data: MarketingSettingsRecord }>('/api/v1/marketing/settings', { method: 'PUT', body: JSON.stringify(payload) }),
+    getBrandProfile: (organizationId: string) =>
+      apiRequest<{ data: MarketingBrandProfileRecord }>(`/api/v1/marketing/brand-profile?organizationId=${encodeURIComponent(organizationId)}`, { method: 'GET' }),
+    saveBrandProfile: (payload: Omit<MarketingBrandProfileRecord, 'createdAt' | 'updatedAt'>) =>
+      apiRequest<{ data: MarketingBrandProfileRecord }>('/api/v1/marketing/brand-profile', { method: 'PUT', body: JSON.stringify(payload) }),
   },
 
   sales: {
