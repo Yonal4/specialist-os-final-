@@ -59,6 +59,7 @@ import {
 } from './integrationExecution.ts';
 import { integrationStore } from './integrationStore.ts';
 import { knowledgeStore } from './knowledgeStore.ts';
+import { getMarketingAiContext, isMarketingRelatedPrompt } from './marketingService.ts';
 import { orchestratorStore } from './orchestratorStore.ts';
 import { organizationStore } from './organizationStore.ts';
 import { teamStore } from './teamStore.ts';
@@ -1007,6 +1008,14 @@ async function runPlanAndExecuteForTask(params: {
   // Execute decomposed steps sequentially (hub-and-spoke only; never agent-to-agent)
   const completedStepsResults: OrchestrationStepRecord[] = [];
   const previousStepSummaries: string[] = [];
+  const marketingContextMatch = isMarketingRelatedPrompt(task.userPrompt);
+  if (task.scope === 'organization' && marketingContextMatch) {
+    const marketingContext = getMarketingAiContext({
+      organizationId: task.organizationId,
+      userId: task.userId,
+    });
+    if (marketingContext) previousStepSummaries.push(marketingContext);
+  }
   if (
     preloadedKnowledgeCitations.length > 0 &&
     !builtSteps.some((s) => s.toolId === 'knowledge:search')
