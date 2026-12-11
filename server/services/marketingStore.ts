@@ -104,6 +104,7 @@ export class MarketingStore {
       kind: input.kind,
       name: input.name,
       summary: input.summary,
+      details: input.details || '',
       status: input.status,
       tags: input.tags,
       referenceIds: input.referenceIds,
@@ -120,7 +121,7 @@ export class MarketingStore {
     orgId: string,
     id: string,
     actorUserId: string,
-    patch: Partial<Pick<MarketingResourceRecord, 'name' | 'summary' | 'status' | 'tags' | 'referenceIds'>>
+    patch: Partial<Pick<MarketingResourceRecord, 'name' | 'summary' | 'details' | 'status' | 'tags' | 'referenceIds'>>
   ): MarketingResourceRecord {
     const current = this.get(orgId, id);
     const next = { ...current, ...patch, updatedBy: actorUserId, updatedAt: new Date().toISOString() };
