@@ -2340,6 +2340,7 @@ export interface MarketingResourceRecord {
   kind: MarketingResourceKind;
   name: string;
   summary: string;
+  details?: string;
   status: MarketingResourceStatus;
   tags: string[];
   referenceIds: string[];
