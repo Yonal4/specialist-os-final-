@@ -3,6 +3,7 @@ export type RouteId =
   | 'ai-workspace'
   | 'company-workspace'
   | 'sales-customers'
+  | 'marketing'
   | 'agents'
   | 'knowledge'
   | 'documents'
@@ -2326,3 +2327,51 @@ export interface BillingChangePlanResponse {
 }
 
 export * from './sales';
+
+
+export type MarketingResourceKind =
+  | 'goal' | 'strategy' | 'campaign' | 'campaign_channel' | 'content_item'
+  | 'media_asset' | 'social_account' | 'email_campaign' | 'contact'
+  | 'audience_segment' | 'lead' | 'analytics';
+export type MarketingResourceStatus = 'draft' | 'active' | 'paused' | 'archived' | 'completed';
+export interface MarketingResourceRecord {
+  id: string;
+  organizationId: string;
+  kind: MarketingResourceKind;
+  name: string;
+  summary: string;
+  status: MarketingResourceStatus;
+  tags: string[];
+  referenceIds: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+export interface MarketingSettingsRecord {
+  organizationId: string;
+  enabled: boolean;
+  defaultMode: 'assistant' | 'autonomous';
+  approvalRequiredForExternalWrites: boolean;
+  autonomyBudget: {
+    currency: string;
+    perOperationLimitMinor: number;
+    rollingPeriodLimitMinor: number;
+    rollingPeriodDays: number;
+  };
+  allowedChannels: string[];
+  updatedAt: string;
+}
+export interface MarketingBrandProfileRecord {
+  organizationId: string;
+  brandName: string;
+  tagline: string;
+  websiteUrl: string;
+  industry: string;
+  audienceSummary: string;
+  voiceTraits: string[];
+  prohibitedClaims: string[];
+  primaryColor: string;
+  secondaryColor: string;
+  logoAssetId: string;
+  createdAt: string;
+  updatedAt: string;
+}
