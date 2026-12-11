@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Specialist OS</title>
+<style>
+:root{color-scheme:light;--bg:#F8F9FF;--glass:rgba(255,255,255,.65);--p:#7047F5;--s:#438BFF;--t:#17172B;--t2:#777A96;--bd:rgba(255,255,255,.85);--g:linear-gradient(135deg,#7047F5,#438BFF);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif;color:var(--t);background:radial-gradient(900px 500px at 85% -5%,#dcd3ff,transparent 60%),radial-gradient(700px 500px at 0% 100%,#d4e6ff,transparent 60%),var(--bg);min-height:100vh;display:flex}
+.glass{background:var(--glass);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--bd);border-radius:20px;box-shadow:0 10px 30px rgba(112,71,245,.08),inset 0 1px 0 #fff}
+aside{width:240px;padding:18px 14px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--bd);background:rgba(255,255,255,.5);backdrop-filter:blur(20px);position:sticky;top:0;height:100vh;transition:width .25s;overflow:hidden;flex-shrink:0}
+aside.c{width:72px}aside.c .lb{display:none}
+.logo{display:flex;gap:10px;align-items:center;font-weight:800;font-size:18px;padding:4px 8px 14px;cursor:pointer}
+.logo i{width:32px;height:32px;border-radius:10px;background:var(--g);display:grid;place-items:center;color:#fff;font-style:normal;flex-shrink:0}
+.logo small{display:block;font-weight:500;font-size:11px;color:var(--t2)}
+nav a{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;color:var(--t);text-decoration:none;font-size:14px;font-weight:500;transition:.2s;white-space:nowrap}
+nav a:hover{background:rgba(112,71,245,.07)}nav a.on{background:linear-gradient(90deg,rgba(112,71,245,.14),rgba(67,139,255,.08));color:var(--p);border:1px solid var(--bd);font-weight:700}
+nav svg{width:19px;height:19px;flex-shrink:0}
+.prof{margin-top:auto;display:flex;gap:10px;align-items:center;padding:10px 8px;font-size:13px;font-weight:600;white-space:nowrap}
+.av{width:36px;height:36px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex-shrink:0}
+.prof small{display:block;color:var(--t2);font-weight:500;font-size:11px}
+main{flex:1;min-width:0;padding:18px 28px 40px}
+.top{display:flex;gap:14px;align-items:center;margin-bottom:22px}
+.top button.ic,.ic{width:40px;height:40px;border-radius:12px;border:1px solid var(--bd);background:var(--glass);cursor:pointer;display:grid;place-items:center;color:var(--t)}
+.search{flex:1;max-width:560px;padding:12px 16px;color:var(--t2);font-size:14px;border-radius:16px}
+.sp{flex:1}
+h1{font-size:clamp(28px,4vw,46px);line-height:1.1;font-weight:800;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--p)}h1 span{display:block;color:#5b5e82;font-weight:600}
+h2{font-size:16px;font-weight:700}
+.sub{color:var(--t2);font-size:14px;margin:8px 0 18px}
+.pill{display:inline-flex;gap:6px;align-items:center;padding:6px 12px;border-radius:99px;background:rgba(34,197,94,.14);font-size:12px;font-weight:600;margin-bottom:14px}
+.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:#22c55e}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.ask{display:flex;gap:12px;align-items:center;padding:12px 14px}
+.ask input{flex:1;border:0;background:none;font:inherit;font-size:15px;outline:0;color:var(--t)}
+.btn{border:0;background:var(--g);color:#fff;border-radius:99px;padding:10px 18px;font:inherit;font-weight:600;font-size:13px;cursor:pointer;box-shadow:0 8px 18px rgba(112,71,245,.3);transition:.2s;text-decoration:none;display:inline-block}
+.btn:hover{transform:translateY(-1px)}.btn.o{background:var(--glass);color:var(--p);box-shadow:none;border:1px solid var(--bd)}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.chip{padding:14px;display:flex;gap:10px;align-items:center;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
+.chip:hover,.card:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(112,71,245,.16)}
+.card{padding:18px;transition:.2s}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.ch a{color:var(--p);font-size:12px;font-weight:600;text-decoration:none}
+.steps{display:flex;gap:0;margin-top:14px}
+.st{flex:1;text-align:center;font-size:12px;color:var(--t2);position:relative}
+.st:before{content:"";position:absolute;top:9px;left:-50%;width:100%;height:3px;background:#dcdcf5}.st:first-child:before{display:none}
+.st b{position:relative;display:block;margin:0 auto 6px;width:20px;height:20px;border-radius:50%;background:#dcdcf5}
+.st.d b,.st.d:before,.st.a:before{background:var(--p)}.st.a b{background:#fff;border:5px solid var(--p)}.st.d,.st.a{color:var(--t);font-weight:600}
+.bar{height:8px;border-radius:9px;background:#e6e6f8;overflow:hidden}.bar i{display:block;height:100%;background:var(--g);border-radius:9px;animation:gr 1.4s ease-out}
+@keyframes gr{from{width:0}}
+.agents{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.ag{padding:12px;font-size:13px;font-weight:600}.ag small{display:block;color:var(--t2);font-weight:500;font-size:11px;margin-top:2px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;font-size:13px;border-bottom:1px solid rgba(119,122,150,.12)}
+.row:last-child{border:0}.row small{color:var(--t2)}
+.apps{display:flex;gap:8px;flex-wrap:wrap}.app{width:46px;height:46px;border-radius:14px;background:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,.06)}
+.promo{background:linear-gradient(135deg,rgba(112,71,245,.25),rgba(67,139,255,.2));padding:20px}
+.tag{padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700}.ok{background:#dcfce7;color:#15803d}.wa{background:#fef3c7;color:#b45309}.off{background:#ececf6;color:var(--t2)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.chat{display:flex;flex-direction:column;gap:12px;max-width:760px}
+.me{align-self:flex-end;background:var(--g);color:#fff;padding:12px 16px;border-radius:18px 18px 4px 18px;font-size:14px;max-width:80%}
+.ai{padding:16px;font-size:14px;line-height:1.55}
+.empty{text-align:center;padding:48px 20px;color:var(--t2)}
+.sk{height:14px;border-radius:8px;background:linear-gradient(90deg,#ececfa,#f8f8ff,#ececfa);background-size:200% 100%;animation:sh 1.2s infinite;margin:10px 0}
+@keyframes sh{to{background-position:-200% 0}}
+.wf{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.node{padding:14px 16px;font-size:13px;font-weight:600;min-width:130px}.node small{display:block;color:var(--t2);font-weight:500}.arr{color:var(--p);font-weight:800}
+.bars{display:flex;gap:10px;align-items:flex-end;height:160px}.bars i{flex:1;background:var(--g);border-radius:8px 8px 0 0;opacity:.85}
+@media(max-width:1100px){.grid{grid-template-columns:1fr}.chips,.agents{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:720px){aside{position:fixed;z-index:9;left:0;width:72px}aside .lb{display:none}main{margin-left:72px;padding:14px}.chips,.agents{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+</style></head><body>
+<aside id="sb"><div class="logo" onclick="sb.classList.toggle('c')"><i>✦</i><div class="lb">Specialist OS<small>Your AI workforce</small></div></div>
+<nav id="nav"></nav>
+<div class="prof"><div class="av">NP</div><div class="lb">Nipun Perera<small>Acme Trading Ltd</small></div></div></aside>
+<main><div class="top"><div class="glass search">Search anything… (⌘ + K)</div><div class="sp"></div>
+<button class="ic" aria-label="Notifications" onclick="location.hash='notifications'">🔔</button><button class="ic" aria-label="Help" onclick="location.hash='help'">?</button><div class="av">NP</div></div>
+<div id="v"></div></main>
+<script>
+const N=[["home","Home","⌂"],["chat","Chat","💬"],["workspace","Workspace","▦"],["agents","AI Agents","✦"],["integrations","Integrations","⚭"],["knowledge","Knowledge Hub","📖"],["workflows","Workflows","⇄"],["documents","Document Analysis","▤"],["approvals","Approvals","✓"],["activity","Activity","◷"],["analytics","Analytics","▥"],["team","Team","☺"],["settings","Settings","⚙"]];
+const AG=[["Trade Expert","Checking export rules…","ok"],["Compliance Agent","Validating documents…","ok"],["Verification Engine","Comparing records…","wa"],["Email Assistant","Finding related emails…","off"]];
+const APPS=["Gmail","Drive","Sheets","Shopify","DHL","Slack","Outlook","OneDrive","Dropbox","QuickBooks","Xero"];
+const tag=(c,t)=>`<span class="tag ${c}">${t}</span>`;
+const G=(c,x)=>`<div class="glass card ${c||""}">${x}</div>`;
+const head=(t,s)=>`<h1 style="font-size:32px">${t}</h1><p class="sub">${s}</p>`;
+const agentCards=()=>AG.map(a=>`<div class="glass ag">${a[0]}<small>${a[1]}</small>${tag(a[2],a[2]=="ok"?"Done":a[2]=="wa"?"Working":"Idle")}</div>`).join("");
+const acts=[["Shipment report completed","2m ago"],["Invoice analyzed","4m ago"],["Connected to Shopify","7m ago"],["Compliance check passed","9m ago"]];
+const P={
+home:()=>`<div class="grid"><div class="stack"><div><span class="pill">Always here to help</span><h1>Good morning, <em>Nipun</em>!<span>How can I help you today?</span></h1><p class="sub">Your AI specialist for complex business operations.</p></div>
+<div class="glass ask">✦<input placeholder="Ask anything or upload your documents…" aria-label="Ask"><button class="ic" aria-label="Attach">📎</button><button class="btn" onclick="location.hash='chat'">Send</button></div>
+<div class="chips">${["Analyze documents|documents","Check compliance|approvals","Track shipment|activity","Generate report|analytics"].map(x=>{x=x.split("|");return`<a class="glass chip" href="#${x[1]}" style="text-decoration:none;color:inherit">${x[0]} ›</a>`}).join("")}</div>
+${G("",`<div class="ch"><h2>Your AI workspace</h2>${tag("wa","30s")}</div><div class="row"><span>📄 Shipping_Docs.pdf <small>2.4 MB</small></span><b>Processing your request…</b></div><div class="steps"><div class="st d"><b></b>Extracting data</div><div class="st d"><b></b>Checking rules</div><div class="st a"><b></b>Verifying details</div><div class="st"><b></b>Preparing report</div></div>`)}
+${G("",`<div class="ch"><h2>Specialist agents at work</h2>${tag("ok","Live")}</div><div class="agents">${agentCards()}</div>`)}</div>
+<div class="stack">${G("",`<div class="ch"><h2>Connected apps</h2><a href="#integrations">Manage ›</a></div><div class="apps">${APPS.slice(0,4).map(a=>`<div class="app">${a[0]}</div>`).join("")}<div class="app" style="background:#ececf6">+7</div></div><p class="sub" style="margin:12px 0 0">● All systems connected</p>`)}
+${G("",`<div class="ch"><h2>Recent activity</h2><a href="#activity">View all ›</a></div>${acts.map(a=>`<div class="row">✔ ${a[0]}<small>${a[1]}</small></div>`).join("")}`)}
+${G("promo",`<h2>Boost your productivity</h2><p class="sub">Automate repetitive tasks with AI workflows.</p><a class="btn" href="#workflows">Create workflow</a>`)}
+${G("",`<h2>Usage this month</h2><p class="sub" style="margin:6px 0 10px">1,240 of 2,000 tasks</p><div class="bar"><i style="width:62%"></i></div>`)}</div></div>`,
+chat:()=>`${head("Chat","Ask a specialist anything.")}<div class="chat"><div class="me">Check whether the attached shipping documents meet export rules.</div>
+<div class="glass ai"><b>Trade Expert</b> ${tag("ok","Done")}<p style="margin:8px 0">The commercial invoice and packing list match. One HS code needs review before filing.</p><div class="bar"><i style="width:80%"></i></div><p class="sub" style="margin:8px 0 0">Sources: Shipping_Docs.pdf · Export Rules 2026</p></div>
+<div class="glass ai"><b>Approval needed</b><p style="margin:8px 0">Send the corrected invoice to DHL?</p><button class="btn">Approve</button> <button class="btn o">Decline</button></div>
+<div class="glass ask"><input placeholder="Message Specialist OS…" aria-label="Message"><button class="ic">📎</button><button class="btn">Send</button></div></div>`,
+workspace:()=>`${head("Workspace","Everything Acme Trading Ltd is working on.")}<div class="cards">${["Export compliance|12 open tasks","Invoices|8 in review","Shipments|23 in transit","Customer emails|5 drafts"].map(x=>{x=x.split("|");return G("",`<h2>${x[0]}</h2><p class="sub" style="margin:6px 0">${x[1]}</p>`)}).join("")}</div>`,
+agents:()=>`${head("AI agents","Specialists that work across your tools.")}<div class="cards">${AG.map(a=>G("",`<h2>${a[0]}</h2><p class="sub">${a[1]}</p>${tag(a[2],a[2]=="ok"?"Active":a[2]=="wa"?"Working":"Idle")}`)).join("")}</div>`,
+integrations:()=>`${head("Integrations","Connect the tools your team already uses.")}<div class="cards">${APPS.map((a,i)=>G("",`<div class="app" style="margin-bottom:12px">${a[0]}</div><h2>${a}</h2><p class="sub" style="margin:4px 0 10px">${i<6?"Connected":"Not connected"}</p><button class="btn ${i<6?"o":""}">${i<6?"Manage":"Connect"}</button>`)).join("")}</div>`,
+knowledge:()=>`${head("Knowledge Hub","Documents your agents can learn from.")}<div class="cards">${["Export Rules 2026.pdf","Supplier Contract.docx","Price List.xlsx","Shipping_Docs.pdf"].map(d=>G("",`<h2>📄 ${d}</h2><p class="sub" style="margin:6px 0 0">Updated today</p>`)).join("")}</div>`,
+workflows:()=>`${head("Workflows","Build automations visually.")}<div class="wf">${[["Trigger","New email"],["AI agent","Extract data"],["Condition","Value > $5k?"],["Approval","Manager review"],["Integration","Update QuickBooks"],["Done","Notify team"]].map((n,i)=>(i?'<span class="arr">→</span>':"")+`<div class="glass node">${n[0]}<small>${n[1]}</small></div>`).join("")}</div>`,
+documents:()=>`${head("Document analysis","Upload files to extract, check and verify.")}${G("empty","<h2>Drop files here</h2><p class='sub'>PDF, Word or Excel up to 25 MB</p><button class='btn'>Upload documents</button>")}`,
+approvals:()=>`${head("Approvals","Review what agents need your sign-off on.")}${G("",["Send corrected invoice to DHL","Pay supplier invoice #2041","Share report with customer"].map(a=>`<div class="row">${a}<span><button class="btn">Approve</button> <button class="btn o">Decline</button></span></div>`).join(""))}`,
+activity:()=>`${head("Activity","A timeline of everything your agents did.")}${G("",acts.map(a=>`<div class="row">✔ ${a[0]}<small>${a[1]}</small></div>`).join(""))}`,
+analytics:()=>`${head("Analytics","How AI is saving your team time.")}${G("",`<h2>Tasks completed this week</h2><div class="bars" style="margin-top:14px">${[40,65,52,80,70,95,60].map(h=>`<i style="height:${h}%"></i>`).join("")}</div>`)}`,
+team:()=>`${head("Team","Manage who can use Specialist OS.")}${G("",[["Nipun Perera","Admin"],["Amaya Silva","Member"],["Ravi Fernando","Member"]].map(m=>`<div class="row"><span>${m[0]}</span>${tag("off",m[1])}</div>`).join(""))}`,
+settings:()=>`${head("Settings","Workspace and account preferences.")}${G("",`<div class="row">Workspace name<b>Acme Trading Ltd</b></div><div class="row">Plan<b>Business</b></div><div class="row">Email alerts${tag("ok","On")}</div>`)}`,
+notifications:()=>`${head("Notifications","Recent alerts.")}${G("",acts.map(a=>`<div class="row">${a[0]}<small>${a[1]}</small></div>`).join(""))}`,
+help:()=>`${head("Help center","Find answers or contact support.")}${G("",`<div class="row">Getting started</div><div class="row">Connecting integrations</div><div class="row">Approvals explained</div>`)}`,
+loading:()=>`${head("Loading","")}${G("",'<div class="sk"></div><div class="sk" style="width:70%"></div><div class="sk" style="width:85%"></div>')}`,
+};
+const nav=document.getElementById("nav"),v=document.getElementById("v");
+nav.innerHTML=N.map(n=>`<a href="#${n[0]}" data-r="${n[0]}"><span style="width:19px;text-align:center">${n[2]}</span><span class="lb">${n[1]}</span></a>`).join("");
+function go(){const r=location.hash.slice(1)||"home";const f=P[r];v.innerHTML=f?f():G("empty","<h2>Page not found</h2><p class='sub'>Check the link, or go back home.</p><a class='btn' href='#home'>Go home</a>");
+nav.querySelectorAll("a").forEach(a=>a.classList.toggle("on",a.dataset.r==r))}
+addEventListener("hashchange",go);go();
+</script></body></html>

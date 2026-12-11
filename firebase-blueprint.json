@@ -1,0 +1,4175 @@
+{
+  "entities": {
+    "Organization": {
+      "title": "Organization",
+      "description": "Multi-tenant organization workspace owning isolated Specialist OS business data.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "plan": {
+          "type": "string",
+          "enum": ["starter", "business", "enterprise"]
+        },
+        "industry": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "companySize": {
+          "type": "string",
+          "enum": ["1-10", "11-50", "51-200", "201-500", "500+"]
+        },
+        "brandColor": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "logoUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "archived"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "slug",
+        "ownerId",
+        "plan",
+        "industry",
+        "companySize",
+        "brandColor",
+        "logoUrl",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrganizationProfile": {
+      "title": "OrganizationProfile",
+      "description": "Company business profile, branding, address, contact, and operational settings isolated per organization.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "legalName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "tagline": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "industry": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "subIndustry": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "companySize": {
+          "type": "string",
+          "enum": ["1-10", "11-50", "51-200", "201-500", "500+"]
+        },
+        "foundedYear": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4
+        },
+        "websiteUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "taxId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 64
+        },
+        "registrationNumber": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 64
+        },
+        "logoUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "brandColor": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "brandSecondaryColor": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "addressLine1": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "addressLine2": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "city": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "stateProvince": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "postalCode": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 24
+        },
+        "country": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "businessEmail": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 254
+        },
+        "businessPhone": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "supportEmail": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 254
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "currency": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 8
+        },
+        "fiscalYearStart": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "defaultLocale": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "legalName",
+        "tagline",
+        "description",
+        "industry",
+        "subIndustry",
+        "companySize",
+        "foundedYear",
+        "websiteUrl",
+        "taxId",
+        "registrationNumber",
+        "logoUrl",
+        "brandColor",
+        "brandSecondaryColor",
+        "addressLine1",
+        "addressLine2",
+        "city",
+        "stateProvince",
+        "postalCode",
+        "country",
+        "businessEmail",
+        "businessPhone",
+        "supportEmail",
+        "timezone",
+        "currency",
+        "fiscalYearStart",
+        "defaultLocale",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "emailVerified": {
+          "type": "boolean"
+        },
+        "authProvider": {
+          "type": "string",
+          "enum": ["password", "google.com"]
+        },
+        "defaultOrganizationId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "lastLoginAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "emailVerified",
+        "authProvider",
+        "lastLoginAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserOrganizationRef": {
+      "title": "UserOrganizationRef",
+      "description": "User-scoped index referencing active memberships for fast multi-workspace switching.",
+      "type": "object",
+      "properties": {
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "organizationName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "organizationSlug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "brandColor": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "admin", "manager", "employee", "reviewer", "specialist", "member"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "invited", "suspended"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "organizationId",
+        "userId",
+        "organizationName",
+        "organizationSlug",
+        "brandColor",
+        "role",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserSession": {
+      "title": "UserSession",
+      "description": "Authenticated user session record tracked for session visibility and revocation.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "deviceLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "revoked", "expired"]
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastActiveAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "deviceLabel",
+        "status",
+        "expiresAt",
+        "lastActiveAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrganizationMembership": {
+      "title": "OrganizationMembership",
+      "description": "User-to-organization relationship enforcing role and tenant isolation.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "admin", "manager", "employee", "reviewer", "specialist", "member"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "invited", "suspended"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "organizationId", "userId", "role", "status", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "AI Workspace conversation owned by a user and isolated by organization or personal scope.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "scope": {
+          "type": "string",
+          "enum": ["organization", "personal"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "lastMessagePreview": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 280
+        },
+        "messageCount": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "archived"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "userId",
+        "scope",
+        "title",
+        "lastMessagePreview",
+        "messageCount",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ConversationMessage": {
+      "title": "ConversationMessage",
+      "description": "Individual user or assistant turn within an AI Workspace conversation.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "conversationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant"]
+        },
+        "content": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 32000
+        },
+        "attachmentCount": {
+          "type": "integer"
+        },
+        "attachmentSummary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "provider": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "model": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "status": {
+          "type": "string",
+          "enum": ["completed", "error"]
+        },
+        "feedback": {
+          "type": "string",
+          "enum": ["none", "up", "down"]
+        },
+        "errorMessage": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "promptTokens": {
+          "type": "integer"
+        },
+        "completionTokens": {
+          "type": "integer"
+        },
+        "totalTokens": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "conversationId",
+        "organizationId",
+        "userId",
+        "role",
+        "content",
+        "attachmentCount",
+        "attachmentSummary",
+        "provider",
+        "model",
+        "status",
+        "feedback",
+        "errorMessage",
+        "promptTokens",
+        "completionTokens",
+        "totalTokens",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AiUsageRecord": {
+      "title": "AiUsageRecord",
+      "description": "Append-only AI request token and latency metering record scoped by user and organization.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "conversationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "messageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "status": {
+          "type": "string",
+          "enum": ["success", "error", "timeout"]
+        },
+        "promptTokens": {
+          "type": "integer"
+        },
+        "completionTokens": {
+          "type": "integer"
+        },
+        "totalTokens": {
+          "type": "integer"
+        },
+        "latencyMs": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "userId",
+        "conversationId",
+        "messageId",
+        "provider",
+        "model",
+        "status",
+        "promptTokens",
+        "completionTokens",
+        "totalTokens",
+        "latencyMs",
+        "createdAt"
+      ]
+    },
+    "MigrationRecord": {
+      "title": "MigrationRecord",
+      "description": "Tracks schema migration versions for Specialist OS.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "appliedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "version", "name", "appliedAt"]
+    },
+    "OrganizationIntegration": {
+      "title": "OrganizationIntegration",
+      "description": "Non-secret integration connection metadata and explicit consent status isolated per organization. Secrets and OAuth tokens are never stored in Firestore.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": ["google-drive", "gmail", "slack", "shopify", "dhl"]
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "providerId": {
+          "type": "string",
+          "enum": ["google-drive", "gmail", "slack", "shopify", "dhl"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["connected", "disconnected", "error", "token_expired"]
+        },
+        "accountLabel": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "accountEmail": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 254
+        },
+        "externalAccountId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "scopesSummary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 800
+        },
+        "consentAccepted": {
+          "type": "boolean"
+        },
+        "connectedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "lastSyncedAt": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "lastError": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "providerId",
+        "status",
+        "accountLabel",
+        "accountEmail",
+        "externalAccountId",
+        "scopesSummary",
+        "consentAccepted",
+        "connectedBy",
+        "lastSyncedAt",
+        "lastError",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "IntegrationApproval": {
+      "title": "IntegrationApproval",
+      "description": "Human approval gate record for sensitive external integration actions.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "providerId": {
+          "type": "string",
+          "enum": ["google-drive", "gmail", "slack", "shopify", "dhl"]
+        },
+        "actionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "actionLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "requestedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "requestedByEmail": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 254
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "payloadPreview": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "declined", "executed", "failed"]
+        },
+        "reviewedBy": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "decisionNote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "resultSummary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "providerId",
+        "actionId",
+        "actionLabel",
+        "requestedBy",
+        "requestedByEmail",
+        "summary",
+        "payloadPreview",
+        "status",
+        "reviewedBy",
+        "decisionNote",
+        "resultSummary",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "IntegrationActivityLog": {
+      "title": "IntegrationActivityLog",
+      "description": "Append-only non-secret audit trail of integration connection lifecycle, actions, approvals, and webhooks.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "providerId": {
+          "type": "string",
+          "enum": ["google-drive", "gmail", "slack", "shopify", "dhl"]
+        },
+        "actorUserId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "eventType": {
+          "type": "string",
+          "enum": [
+            "connected",
+            "disconnected",
+            "token_refreshed",
+            "token_expired",
+            "action_executed",
+            "approval_requested",
+            "approval_approved",
+            "approval_declined",
+            "webhook_received",
+            "rate_limited",
+            "error"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["success", "warning", "error"]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "providerId",
+        "actorUserId",
+        "eventType",
+        "status",
+        "message",
+        "createdAt"
+      ]
+    },
+    "OrchestrationTask": {
+      "title": "OrchestrationTask",
+      "description": "Central AI Orchestrator task execution record tracking intent, routing, confidence, human escalation, and aggregated result.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "conversationId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "scope": {
+          "type": "string",
+          "enum": ["organization", "personal"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "userPrompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16000
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "queued",
+            "planning",
+            "executing",
+            "awaiting_approval",
+            "completed",
+            "failed",
+            "escalated"
+          ]
+        },
+        "intentCategory": {
+          "type": "string",
+          "enum": [
+            "operations_analysis",
+            "document_review",
+            "communication_draft",
+            "integration_lookup",
+            "workflow_planning",
+            "approval_escalation",
+            "general_advisory"
+          ]
+        },
+        "intentSummary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 600
+        },
+        "selectedAgentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "selectedAgentLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "confidenceScore": {
+          "type": "integer"
+        },
+        "uncertaintyLevel": {
+          "type": "string",
+          "enum": ["low", "medium", "high"]
+        },
+        "uncertaintyReason": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 600
+        },
+        "requiresHumanEscalation": {
+          "type": "boolean"
+        },
+        "escalationReason": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 600
+        },
+        "escalationStatus": {
+          "type": "string",
+          "enum": ["none", "pending", "approved", "declined"]
+        },
+        "totalSteps": {
+          "type": "integer"
+        },
+        "completedSteps": {
+          "type": "integer"
+        },
+        "retryCount": {
+          "type": "integer"
+        },
+        "finalSummary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 32000
+        },
+        "errorMessage": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "reviewedBy": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "decisionNote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "userId",
+        "conversationId",
+        "scope",
+        "title",
+        "userPrompt",
+        "status",
+        "intentCategory",
+        "intentSummary",
+        "selectedAgentId",
+        "selectedAgentLabel",
+        "confidenceScore",
+        "uncertaintyLevel",
+        "uncertaintyReason",
+        "requiresHumanEscalation",
+        "escalationReason",
+        "escalationStatus",
+        "totalSteps",
+        "completedSteps",
+        "retryCount",
+        "finalSummary",
+        "errorMessage",
+        "reviewedBy",
+        "decisionNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrchestrationStep": {
+      "title": "OrchestrationStep",
+      "description": "Individual decomposed orchestration step assigned to a specialist target and controlled tool permission policy.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "taskId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "stepIndex": {
+          "type": "integer"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "targetAgentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "targetAgentLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "toolId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "riskLevel": {
+          "type": "string",
+          "enum": ["read", "analysis", "sensitive_write"]
+        },
+        "permissionStatus": {
+          "type": "string",
+          "enum": ["allowed", "approval_required", "denied"]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "running",
+            "completed",
+            "awaiting_approval",
+            "failed",
+            "skipped"
+          ]
+        },
+        "attemptCount": {
+          "type": "integer"
+        },
+        "maxAttempts": {
+          "type": "integer"
+        },
+        "outputSummary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2000
+        },
+        "errorMessage": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "taskId",
+        "organizationId",
+        "userId",
+        "stepIndex",
+        "title",
+        "description",
+        "targetAgentId",
+        "targetAgentLabel",
+        "toolId",
+        "riskLevel",
+        "permissionStatus",
+        "status",
+        "attemptCount",
+        "maxAttempts",
+        "outputSummary",
+        "errorMessage",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrchestrationLog": {
+      "title": "OrchestrationLog",
+      "description": "Append-only execution trace log emitted during AI Orchestrator planning, routing, tool execution, retry, and escalation.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "taskId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "level": {
+          "type": "string",
+          "enum": ["info", "warning", "error"]
+        },
+        "phase": {
+          "type": "string",
+          "enum": [
+            "understanding",
+            "classification",
+            "decomposition",
+            "routing",
+            "tool_execution",
+            "aggregation",
+            "retry",
+            "escalation",
+            "failure"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "taskId",
+        "organizationId",
+        "userId",
+        "level",
+        "phase",
+        "message",
+        "createdAt"
+      ]
+    },
+    "SpecialistAgentConfig": {
+      "title": "SpecialistAgentConfig",
+      "description": "Organization-scoped configuration, status, active instruction version, and tool allowlist for a governed Specialist Agent.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": [
+            "document-analysis",
+            "business-research",
+            "data-extraction",
+            "compliance-checking",
+            "business-operations"
+          ]
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "agentId": {
+          "type": "string",
+          "enum": [
+            "document-analysis",
+            "business-research",
+            "data-extraction",
+            "compliance-checking",
+            "business-operations"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "paused"]
+        },
+        "activeVersionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "activeVersionNumber": {
+          "type": "integer"
+        },
+        "confidenceThreshold": {
+          "type": "integer"
+        },
+        "requireHumanApproval": {
+          "type": "boolean"
+        },
+        "allowedToolsSummary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 800
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "agentId",
+        "status",
+        "activeVersionId",
+        "activeVersionNumber",
+        "confidenceThreshold",
+        "requireHumanApproval",
+        "allowedToolsSummary",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SpecialistAgentVersion": {
+      "title": "SpecialistAgentVersion",
+      "description": "Immutable instruction version snapshot for an organization's Specialist Agent.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "agentId": {
+          "type": "string",
+          "enum": [
+            "document-analysis",
+            "business-research",
+            "data-extraction",
+            "compliance-checking",
+            "business-operations"
+          ]
+        },
+        "versionNumber": {
+          "type": "integer"
+        },
+        "systemInstruction": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 8000
+        },
+        "changeNote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "agentId",
+        "versionNumber",
+        "systemInstruction",
+        "changeNote",
+        "createdBy",
+        "createdAt"
+      ]
+    },
+    "SpecialistAgentExecution": {
+      "title": "SpecialistAgentExecution",
+      "description": "Append-only execution audit and token usage record for a Specialist Agent run.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "agentId": {
+          "type": "string",
+          "enum": [
+            "document-analysis",
+            "business-research",
+            "data-extraction",
+            "compliance-checking",
+            "business-operations"
+          ]
+        },
+        "versionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "versionNumber": {
+          "type": "integer"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "orchestrationTaskId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "triggerSource": {
+          "type": "string",
+          "enum": ["orchestrator", "direct_test", "workflow"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["completed", "awaiting_approval", "failed"]
+        },
+        "inputSummary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "outputSummary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4000
+        },
+        "toolsUsedSummary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "confidenceScore": {
+          "type": "integer"
+        },
+        "requiresHumanApproval": {
+          "type": "boolean"
+        },
+        "approvalReason": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "errorMessage": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "provider": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "model": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "promptTokens": {
+          "type": "integer"
+        },
+        "completionTokens": {
+          "type": "integer"
+        },
+        "totalTokens": {
+          "type": "integer"
+        },
+        "latencyMs": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "agentId",
+        "versionId",
+        "versionNumber",
+        "userId",
+        "orchestrationTaskId",
+        "triggerSource",
+        "status",
+        "inputSummary",
+        "outputSummary",
+        "toolsUsedSummary",
+        "confidenceScore",
+        "requiresHumanApproval",
+        "approvalReason",
+        "errorMessage",
+        "provider",
+        "model",
+        "promptTokens",
+        "completionTokens",
+        "totalTokens",
+        "latencyMs",
+        "createdAt"
+      ]
+    },
+    "KnowledgeCollection": {
+      "title": "KnowledgeCollection",
+      "description": "Organization-scoped private Knowledge Hub collection for grouping reference materials.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 600
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "archived"]
+        },
+        "sourceCount": {
+          "type": "integer"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "name",
+        "description",
+        "status",
+        "sourceCount",
+        "createdBy",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "KnowledgeSource": {
+      "title": "KnowledgeSource",
+      "description": "Organization-scoped Knowledge Hub file/document metadata and processing state.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "collectionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "tagsSummary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "mimeType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "sizeBytes": {
+          "type": "integer"
+        },
+        "sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "storageKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "processingStatus": {
+          "type": "string",
+          "enum": ["pending", "processing", "indexed", "failed"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "archived"]
+        },
+        "chunkCount": {
+          "type": "integer"
+        },
+        "extractedCharCount": {
+          "type": "integer"
+        },
+        "errorMessage": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "uploadedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "collectionId",
+        "title",
+        "description",
+        "tagsSummary",
+        "fileName",
+        "mimeType",
+        "sizeBytes",
+        "sha256",
+        "storageKey",
+        "processingStatus",
+        "status",
+        "chunkCount",
+        "extractedCharCount",
+        "errorMessage",
+        "uploadedBy",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "KnowledgeProcessingRecord": {
+      "title": "KnowledgeProcessingRecord",
+      "description": "Processing pipeline execution record for Knowledge Hub extraction and indexing.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sourceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["queued", "processing", "completed", "failed"]
+        },
+        "stage": {
+          "type": "string",
+          "enum": ["queued", "extracting", "chunking", "indexing", "completed", "failed"]
+        },
+        "errorMessage": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "chunkCount": {
+          "type": "integer"
+        },
+        "triggeredBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "sourceId",
+        "status",
+        "stage",
+        "errorMessage",
+        "chunkCount",
+        "triggeredBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "KnowledgeChunkRecord": {
+      "title": "KnowledgeChunkRecord",
+      "description": "Indexed searchable text chunk derived from an organization Knowledge Source.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sourceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "collectionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "chunkIndex": {
+          "type": "integer"
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "charCount": {
+          "type": "integer"
+        },
+        "tokenEstimate": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "sourceId",
+        "collectionId",
+        "chunkIndex",
+        "content",
+        "charCount",
+        "tokenEstimate",
+        "createdAt"
+      ]
+    },
+    "DocumentRecord": {
+      "title": "DocumentRecord",
+      "description": "Organization-scoped Document Intelligence metadata, extraction metrics, validation status, and Knowledge Hub linkage.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "contract",
+            "invoice",
+            "purchase_order",
+            "policy",
+            "report",
+            "receipt",
+            "compliance",
+            "general"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "tagsSummary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "mimeType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "sizeBytes": {
+          "type": "integer"
+        },
+        "sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "storageKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "queued",
+            "processing",
+            "completed",
+            "needs_review",
+            "failed",
+            "archived"
+          ]
+        },
+        "processingStage": {
+          "type": "string",
+          "enum": [
+            "queued",
+            "extracting_text",
+            "ai_extracting",
+            "validating",
+            "completed",
+            "failed"
+          ]
+        },
+        "documentType": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "complianceStatus": {
+          "type": "string",
+          "enum": [
+            "verified_with_evidence",
+            "partially_verified",
+            "evidence_missing",
+            "issues_detected",
+            "not_applicable"
+          ]
+        },
+        "overallConfidence": {
+          "type": "integer"
+        },
+        "factCount": {
+          "type": "integer"
+        },
+        "warningCount": {
+          "type": "integer"
+        },
+        "missingInfoCount": {
+          "type": "integer"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4000
+        },
+        "linkedKnowledgeSourceId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "errorMessage": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "uploadedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "title",
+        "category",
+        "description",
+        "tagsSummary",
+        "fileName",
+        "mimeType",
+        "sizeBytes",
+        "sha256",
+        "storageKey",
+        "status",
+        "processingStage",
+        "documentType",
+        "complianceStatus",
+        "overallConfidence",
+        "factCount",
+        "warningCount",
+        "missingInfoCount",
+        "summary",
+        "linkedKnowledgeSourceId",
+        "errorMessage",
+        "uploadedBy",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DocumentProcessingJob": {
+      "title": "DocumentProcessingJob",
+      "description": "Audit trail of Document Intelligence pipeline runs including extraction, AI structuring, and policy validation.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "documentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["queued", "processing", "completed", "failed"]
+        },
+        "stage": {
+          "type": "string",
+          "enum": [
+            "queued",
+            "extracting_text",
+            "ai_extracting",
+            "validating",
+            "completed",
+            "failed"
+          ]
+        },
+        "errorMessage": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "provider": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "model": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "totalTokens": {
+          "type": "integer"
+        },
+        "triggeredBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "documentId",
+        "status",
+        "stage",
+        "errorMessage",
+        "provider",
+        "model",
+        "totalTokens",
+        "triggeredBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ApprovalRequest": {
+      "title": "ApprovalRequest",
+      "description": "Organization-scoped human approval request gating sensitive AI Orchestrator, Specialist Agent, Integration, Document, and Workflow actions.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sourceType": {
+          "type": "string",
+          "enum": [
+            "orchestrator",
+            "integration",
+            "specialist_agent",
+            "document_intelligence",
+            "workflow",
+            "manual"
+          ]
+        },
+        "sourceTaskId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "sourceDocumentId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "sourceExecutionId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "sourceIntegrationApprovalId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "sourceWorkflowRunId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "actionSummary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "riskLevel": {
+          "type": "string",
+          "enum": ["low", "medium", "high", "critical"]
+        },
+        "requiredReviewerRole": {
+          "type": "string",
+          "enum": ["admin", "specialist_or_admin"]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "in_review",
+            "changes_requested",
+            "approved",
+            "rejected",
+            "executed",
+            "execution_failed",
+            "cancelled"
+          ]
+        },
+        "requestedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "requestedByEmail": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 254
+        },
+        "assignedReviewerId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "reviewedBy": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "aiConfidenceScore": {
+          "type": "integer"
+        },
+        "aiExplanation": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2000
+        },
+        "originalPreview": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2000
+        },
+        "proposedPreview": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2000
+        },
+        "decisionNote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "changeRequestNote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "executionSummary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "sourceType",
+        "sourceTaskId",
+        "sourceDocumentId",
+        "sourceExecutionId",
+        "sourceIntegrationApprovalId",
+        "title",
+        "actionSummary",
+        "riskLevel",
+        "requiredReviewerRole",
+        "status",
+        "requestedBy",
+        "requestedByEmail",
+        "assignedReviewerId",
+        "reviewedBy",
+        "aiConfidenceScore",
+        "aiExplanation",
+        "originalPreview",
+        "proposedPreview",
+        "decisionNote",
+        "changeRequestNote",
+        "executionSummary",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ApprovalComment": {
+      "title": "ApprovalComment",
+      "description": "Immutable reviewer and requester discussion comments attached to an approval request.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "approvalId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "authorRole": {
+          "type": "string",
+          "enum": ["owner", "admin", "manager", "employee", "reviewer", "specialist", "member"]
+        },
+        "commentType": {
+          "type": "string",
+          "enum": ["comment", "change_request", "resubmission", "decision_note"]
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "approvalId",
+        "authorId",
+        "authorName",
+        "authorRole",
+        "commentType",
+        "body",
+        "createdAt"
+      ]
+    },
+    "ApprovalAuditRecord": {
+      "title": "ApprovalAuditRecord",
+      "description": "Strictly immutable append-only audit record capturing every approval assignment, status transition, decision, and post-approval execution outcome.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "approvalId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorEmail": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 254
+        },
+        "actorRole": {
+          "type": "string",
+          "enum": ["owner", "admin", "manager", "employee", "reviewer", "specialist", "member", "system"]
+        },
+        "eventType": {
+          "type": "string",
+          "enum": [
+            "created",
+            "assigned",
+            "commented",
+            "changes_requested",
+            "resubmitted",
+            "approved",
+            "rejected",
+            "executed",
+            "execution_failed",
+            "cancelled"
+          ]
+        },
+        "fromStatus": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "toStatus": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "note": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "approvalId",
+        "actorId",
+        "actorEmail",
+        "actorRole",
+        "eventType",
+        "fromStatus",
+        "toStatus",
+        "note",
+        "createdAt"
+      ]
+    },
+    "ApprovalNotification": {
+      "title": "ApprovalNotification",
+      "description": "Organization-scoped status notification events for reviewers and requesters.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "approvalId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "recipientUserId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "eventType": {
+          "type": "string",
+          "enum": [
+            "approval_requested",
+            "reviewer_assigned",
+            "changes_requested",
+            "resubmitted",
+            "approved",
+            "rejected",
+            "executed",
+            "execution_failed",
+            "comment_added"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["info", "warning", "success", "error"]
+        },
+        "read": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "approvalId",
+        "recipientUserId",
+        "eventType",
+        "title",
+        "message",
+        "severity",
+        "read",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkflowDefinition": {
+      "title": "WorkflowDefinition",
+      "description": "Organization-scoped automated workflow definition, active version pointer, failure policy, and deduplication rules.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "category": {
+          "type": "string",
+          "enum": ["operations", "compliance", "research", "document_intake", "custom"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "active", "paused", "archived"]
+        },
+        "triggerType": {
+          "type": "string",
+          "enum": ["manual", "event", "schedule_ready"]
+        },
+        "activeVersionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "activeVersionNumber": {
+          "type": "integer"
+        },
+        "stepCount": {
+          "type": "integer"
+        },
+        "failurePolicy": {
+          "type": "string",
+          "enum": ["fail_fast", "retry_then_fail", "continue_on_branch"]
+        },
+        "defaultMaxRetries": {
+          "type": "integer"
+        },
+        "preventDuplicateActiveRuns": {
+          "type": "boolean"
+        },
+        "deduplicationWindowSeconds": {
+          "type": "integer"
+        },
+        "maxConcurrentRuns": {
+          "type": "integer"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "name",
+        "description",
+        "category",
+        "status",
+        "triggerType",
+        "activeVersionId",
+        "activeVersionNumber",
+        "stepCount",
+        "failurePolicy",
+        "defaultMaxRetries",
+        "preventDuplicateActiveRuns",
+        "deduplicationWindowSeconds",
+        "maxConcurrentRuns",
+        "createdBy",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkflowVersion": {
+      "title": "WorkflowVersion",
+      "description": "Immutable version snapshot of workflow steps, conditional branches, and settings.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "workflowId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "versionNumber": {
+          "type": "integer"
+        },
+        "changeNote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "stepCount": {
+          "type": "integer"
+        },
+        "stepsSummary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "workflowId",
+        "versionNumber",
+        "changeNote",
+        "stepCount",
+        "stepsSummary",
+        "createdBy",
+        "createdAt"
+      ]
+    },
+    "WorkflowRun": {
+      "title": "WorkflowRun",
+      "description": "Stateful workflow execution run pinned to an immutable workflow version.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "workflowId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "workflowVersionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "workflowName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "versionNumber": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["queued", "running", "paused", "awaiting_approval", "completed", "failed", "cancelled"]
+        },
+        "triggerSource": {
+          "type": "string",
+          "enum": ["manual", "event", "schedule_ready", "orchestrator"]
+        },
+        "triggeredBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "currentStepId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "pendingApprovalId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "completedStepCount": {
+          "type": "integer"
+        },
+        "totalStepCount": {
+          "type": "integer"
+        },
+        "retryCount": {
+          "type": "integer"
+        },
+        "finalSummary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 8000
+        },
+        "errorMessage": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "workflowId",
+        "workflowVersionId",
+        "workflowName",
+        "versionNumber",
+        "status",
+        "triggerSource",
+        "triggeredBy",
+        "currentStepId",
+        "pendingApprovalId",
+        "idempotencyKey",
+        "completedStepCount",
+        "totalStepCount",
+        "retryCount",
+        "finalSummary",
+        "errorMessage",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkflowStepRun": {
+      "title": "WorkflowStepRun",
+      "description": "Individual step execution state, retry count, conditional branch outcome, and linked approval or agent output.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "workflowId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "runId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "stepId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "stepType": {
+          "type": "string",
+          "enum": [
+            "trigger",
+            "specialist_agent",
+            "orchestrator_task",
+            "knowledge_search",
+            "condition",
+            "human_approval",
+            "output"
+          ]
+        },
+        "stepTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "running", "completed", "awaiting_approval", "failed", "skipped"]
+        },
+        "attemptCount": {
+          "type": "integer"
+        },
+        "maxRetries": {
+          "type": "integer"
+        },
+        "agentId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "approvalId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "branchTaken": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "outputSummary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4000
+        },
+        "errorMessage": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "totalTokens": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "workflowId",
+        "runId",
+        "stepId",
+        "stepType",
+        "stepTitle",
+        "status",
+        "attemptCount",
+        "maxRetries",
+        "agentId",
+        "approvalId",
+        "branchTaken",
+        "outputSummary",
+        "errorMessage",
+        "totalTokens",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkflowAuditLog": {
+      "title": "WorkflowAuditLog",
+      "description": "Immutable append-only execution audit log for workflow runs.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "workflowId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "runId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorRole": {
+          "type": "string",
+          "enum": ["owner", "admin", "manager", "employee", "reviewer", "specialist", "member", "system"]
+        },
+        "eventType": {
+          "type": "string",
+          "enum": [
+            "run_queued",
+            "run_started",
+            "step_started",
+            "step_completed",
+            "step_retried",
+            "step_failed",
+            "branch_evaluated",
+            "approval_requested",
+            "approval_approved",
+            "approval_rejected",
+            "run_paused",
+            "run_resumed",
+            "run_cancelled",
+            "run_completed",
+            "run_failed"
+          ]
+        },
+        "stepId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "workflowId",
+        "runId",
+        "actorId",
+        "actorRole",
+        "eventType",
+        "stepId",
+        "message",
+        "createdAt"
+      ]
+    },
+    "TeamInvitation": {
+      "title": "TeamInvitation",
+      "description": "Organization-scoped team member invitation with role assignment, expiration, and acceptance state.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "admin", "manager", "employee", "reviewer"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "accepted", "revoked", "expired"]
+        },
+        "note": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400
+        },
+        "tokenHash": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "invitedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "acceptedBy": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "email",
+        "displayName",
+        "role",
+        "status",
+        "note",
+        "tokenHash",
+        "expiresAt",
+        "invitedBy",
+        "acceptedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrgRolePolicy": {
+      "title": "OrgRolePolicy",
+      "description": "Organization-level dynamic permission policy overriding default permissions for a specific role.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": ["owner", "admin", "manager", "employee", "reviewer"]
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "admin", "manager", "employee", "reviewer"]
+        },
+        "permissionsSummary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2000
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "role",
+        "permissionsSummary",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MemberPermissionOverride": {
+      "title": "MemberPermissionOverride",
+      "description": "Per-member permission grant and revoke overrides layered on top of the organization role policy.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "grantedPermissionsSummary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2000
+        },
+        "revokedPermissionsSummary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2000
+        },
+        "note": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "userId",
+        "grantedPermissionsSummary",
+        "revokedPermissionsSummary",
+        "note",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TeamAuditLog": {
+      "title": "TeamAuditLog",
+      "description": "Immutable append-only governance log tracking invitations, role changes, permission overrides, removals, and ownership transfers.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorUserId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorEmail": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 254
+        },
+        "actorRole": {
+          "type": "string",
+          "enum": ["owner", "admin", "manager", "employee", "reviewer", "specialist", "member", "system"]
+        },
+        "eventType": {
+          "type": "string",
+          "enum": [
+            "member_invited",
+            "invitation_resent",
+            "invitation_revoked",
+            "invitation_accepted",
+            "role_assigned",
+            "permissions_updated",
+            "role_policy_updated",
+            "member_suspended",
+            "member_reactivated",
+            "member_removed",
+            "ownership_transferred"
+          ]
+        },
+        "targetUserId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "targetEmail": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 254
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "actorUserId",
+        "actorEmail",
+        "actorRole",
+        "eventType",
+        "targetUserId",
+        "targetEmail",
+        "summary",
+        "createdAt"
+      ]
+    },
+    "UsageEvent": {
+      "title": "UsageEvent",
+      "description": "Immutable AI token, latency, and estimated cost metering record isolated per organization.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "module": { "type": "string", "enum": ["ai_chat", "orchestrator", "specialist_agent", "document_intelligence", "workflow"] },
+        "sourceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "provider": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "model": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "status": { "type": "string", "enum": ["success", "error", "timeout"] },
+        "promptTokens": { "type": "integer", "minimum": 0, "maximum": 10000000 },
+        "completionTokens": { "type": "integer", "minimum": 0, "maximum": 10000000 },
+        "totalTokens": { "type": "integer", "minimum": 0, "maximum": 20000000 },
+        "estimatedCostUsd": { "type": "number", "minimum": 0, "maximum": 10000 },
+        "latencyMs": { "type": "integer", "minimum": 0, "maximum": 600000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "userId",
+        "module",
+        "sourceId",
+        "provider",
+        "model",
+        "status",
+        "promptTokens",
+        "completionTokens",
+        "totalTokens",
+        "estimatedCostUsd",
+        "latencyMs",
+        "createdAt"
+      ]
+    },
+    "ActivityEvent": {
+      "title": "ActivityEvent",
+      "description": "Immutable operational workspace activity event isolated per organization and strictly separate from security audit logs.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["ai", "orchestrator", "agents", "workflows", "documents", "knowledge", "approvals", "integrations", "billing", "sales"] },
+        "eventType": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "status": { "type": "string", "enum": ["success", "warning", "error", "info"] },
+        "actorUserId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorEmail": { "type": "string", "minLength": 0, "maxLength": 254 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "resourceType": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "resourceId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "category",
+        "eventType",
+        "status",
+        "actorUserId",
+        "actorEmail",
+        "title",
+        "summary",
+        "resourceType",
+        "resourceId",
+        "createdAt"
+      ]
+    },
+    "SecurityAuditLog": {
+      "title": "SecurityAuditLog",
+      "description": "Strictly immutable security, RBAC, access-control, and governance audit trail readable only by authorized reviewers/admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["rbac", "auth", "access_control", "governance", "integration_security", "data_lifecycle"] },
+        "eventType": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "severity": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+        "actorUserId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorEmail": { "type": "string", "minLength": 0, "maxLength": 254 },
+        "actorRole": { "type": "string", "enum": ["owner", "admin", "manager", "employee", "reviewer", "specialist", "member", "system"] },
+        "targetId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "category",
+        "eventType",
+        "severity",
+        "actorUserId",
+        "actorEmail",
+        "actorRole",
+        "targetId",
+        "summary",
+        "createdAt"
+      ]
+    },
+    "BillingSubscription": {
+      "title": "BillingSubscription",
+      "description": "Server-verified organization subscription record synchronized exclusively from Stripe webhooks and verified API reads. Never contains raw card numbers or secrets.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "organizationId": { "type": "string" },
+        "planId": { "type": "string", "enum": ["starter", "business", "enterprise"] },
+        "billingInterval": { "type": "string", "enum": ["monthly", "annual"] },
+        "status": { "type": "string", "enum": ["active", "trialing", "past_due", "canceled", "unpaid", "incomplete"] },
+        "provider": { "type": "string", "enum": ["stripe"] },
+        "stripeCustomerId": { "type": "string" },
+        "stripeSubscriptionId": { "type": "string" },
+        "cancelAtPeriodEnd": { "type": "boolean" },
+        "currentPeriodStart": { "type": "string", "format": "date-time" },
+        "currentPeriodEnd": { "type": "string", "format": "date-time" },
+        "defaultPaymentBrand": { "type": "string" },
+        "defaultPaymentLast4": { "type": "string" },
+        "defaultPaymentExpMonth": { "type": "integer" },
+        "defaultPaymentExpYear": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "planId",
+        "billingInterval",
+        "status",
+        "provider",
+        "cancelAtPeriodEnd",
+        "currentPeriodStart",
+        "currentPeriodEnd",
+        "updatedAt"
+      ]
+    },
+    "BillingInvoice": {
+      "title": "BillingInvoice",
+      "description": "Verified Stripe invoice record synchronized from signature-verified webhooks.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "organizationId": { "type": "string" },
+        "stripeInvoiceId": { "type": "string" },
+        "number": { "type": "string" },
+        "planId": { "type": "string", "enum": ["starter", "business", "enterprise"] },
+        "status": { "type": "string", "enum": ["draft", "open", "paid", "void", "uncollectible"] },
+        "currency": { "type": "string" },
+        "amountDueCents": { "type": "integer" },
+        "amountPaidCents": { "type": "integer" },
+        "hostedInvoiceUrl": { "type": "string" },
+        "invoicePdfUrl": { "type": "string" },
+        "periodStart": { "type": "string", "format": "date-time" },
+        "periodEnd": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "stripeInvoiceId",
+        "status",
+        "currency",
+        "amountDueCents",
+        "amountPaidCents",
+        "createdAt"
+      ]
+    },
+    "BillingEventLog": {
+      "title": "BillingEventLog",
+      "description": "Immutable billing history and verified provider webhook event log isolated per organization.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "organizationId": { "type": "string" },
+        "eventType": { "type": "string" },
+        "providerEventId": { "type": "string" },
+        "status": { "type": "string", "enum": ["info", "success", "warning", "error"] },
+        "actorUserId": { "type": "string" },
+        "summary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "eventType",
+        "status",
+        "actorUserId",
+        "summary",
+        "createdAt"
+      ]
+    },
+    "SalesCustomer": {
+      "title": "SalesCustomer",
+      "description": "Organization-scoped CRM customer account record with lifecycle stage, tier, and revenue metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "companyName": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "email": { "type": "string", "minLength": 0, "maxLength": 254 },
+        "phone": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "lifecycleStage": { "type": "string", "enum": ["prospect", "active", "at_risk", "churned"] },
+        "accountTier": { "type": "string", "enum": ["standard", "growth", "enterprise"] },
+        "industry": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "source": { "type": "string", "enum": ["inbound", "outbound", "referral", "partner", "campaign", "integration", "manual"] },
+        "ownerUserId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tagsSummary": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "lifetimeValueCents": { "type": "integer", "minimum": 0 },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 8 },
+        "status": { "type": "string", "enum": ["active", "archived"] },
+        "notesSummary": { "type": "string", "minLength": 0, "maxLength": 2000 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "name",
+        "companyName",
+        "email",
+        "phone",
+        "lifecycleStage",
+        "accountTier",
+        "industry",
+        "source",
+        "ownerUserId",
+        "tagsSummary",
+        "lifetimeValueCents",
+        "currency",
+        "status",
+        "notesSummary",
+        "createdBy",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SalesLead": {
+      "title": "SalesLead",
+      "description": "Organization-scoped inbound or outbound sales lead awaiting qualification and conversion.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "companyName": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "email": { "type": "string", "minLength": 0, "maxLength": 254 },
+        "phone": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "source": { "type": "string", "enum": ["inbound", "outbound", "referral", "partner", "campaign", "integration", "manual"] },
+        "status": { "type": "string", "enum": ["new", "contacted", "qualified", "unqualified", "converted"] },
+        "score": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "estimatedValueCents": { "type": "integer", "minimum": 0 },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 8 },
+        "assignedUserId": { "type": "string", "minLength": 0, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "convertedCustomerId": { "type": "string", "minLength": 0, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "notesSummary": { "type": "string", "minLength": 0, "maxLength": 2000 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "fullName",
+        "companyName",
+        "email",
+        "phone",
+        "source",
+        "status",
+        "score",
+        "estimatedValueCents",
+        "currency",
+        "assignedUserId",
+        "convertedCustomerId",
+        "notesSummary",
+        "createdBy",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SalesPipelineStage": {
+      "title": "SalesPipelineStage",
+      "description": "Ordered sales pipeline stage definition isolated per organization.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-z0-9_\\-]+$" },
+        "orderIndex": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "probabilityPct": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "stageType": { "type": "string", "enum": ["open", "won", "lost"] },
+        "colorHex": { "type": "string", "minLength": 7, "maxLength": 7, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "name",
+        "slug",
+        "orderIndex",
+        "probabilityPct",
+        "stageType",
+        "colorHex",
+        "createdBy",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SalesDeal": {
+      "title": "SalesDeal",
+      "description": "Organization-scoped sales opportunity linked to a customer, lead, pipeline stage, and optional workflow or approval.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "customerId": { "type": "string", "minLength": 0, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "leadId": { "type": "string", "minLength": 0, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "stageId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "valueCents": { "type": "integer", "minimum": 0 },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 8 },
+        "probabilityPct": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "status": { "type": "string", "enum": ["open", "won", "lost"] },
+        "expectedCloseDate": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "ownerUserId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "linkedWorkflowRunId": { "type": "string", "minLength": 0, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "linkedApprovalId": { "type": "string", "minLength": 0, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "summary": { "type": "string", "minLength": 0, "maxLength": 2000 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "title",
+        "customerId",
+        "leadId",
+        "stageId",
+        "valueCents",
+        "currency",
+        "probabilityPct",
+        "status",
+        "expectedCloseDate",
+        "ownerUserId",
+        "linkedWorkflowRunId",
+        "linkedApprovalId",
+        "summary",
+        "createdBy",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SalesMessageThread": {
+      "title": "SalesMessageThread",
+      "description": "Organization-scoped customer communication thread linked to CRM records and external channel adapters.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "channel": { "type": "string", "enum": ["internal", "email", "gmail", "slack", "sms", "whatsapp"] },
+        "customerId": { "type": "string", "minLength": 0, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "leadId": { "type": "string", "minLength": 0, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "dealId": { "type": "string", "minLength": 0, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "externalThreadId": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "status": { "type": "string", "enum": ["open", "awaiting_reply", "resolved", "archived"] },
+        "assignedUserId": { "type": "string", "minLength": 0, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "lastMessagePreview": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "messageCount": { "type": "integer", "minimum": 0 },
+        "lastMessageAt": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "subject",
+        "channel",
+        "customerId",
+        "leadId",
+        "dealId",
+        "externalThreadId",
+        "status",
+        "assignedUserId",
+        "lastMessagePreview",
+        "messageCount",
+        "lastMessageAt",
+        "createdBy",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SalesThreadMessage": {
+      "title": "SalesThreadMessage",
+      "description": "Immutable message entry belonging to an organization-scoped sales message thread.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "threadId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "direction": { "type": "string", "enum": ["inbound", "outbound", "internal_note"] },
+        "senderUserId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderLabel": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 8000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "threadId",
+        "direction",
+        "senderUserId",
+        "senderLabel",
+        "body",
+        "createdAt"
+      ]
+    },
+    "SalesFollowUp": {
+      "title": "SalesFollowUp",
+      "description": "Organization-scoped follow-up task and outreach reminder linked to CRM records and automation runs.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "description": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "followUpType": { "type": "string", "enum": ["call", "email", "meeting", "proposal", "check_in", "internal_review"] },
+        "priority": { "type": "string", "enum": ["low", "medium", "high", "urgent"] },
+        "status": { "type": "string", "enum": ["pending", "completed", "overdue", "cancelled"] },
+        "dueAt": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "completedAt": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "customerId": { "type": "string", "minLength": 0, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "leadId": { "type": "string", "minLength": 0, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "dealId": { "type": "string", "minLength": 0, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "assignedUserId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "linkedWorkflowRunId": { "type": "string", "minLength": 0, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "linkedAgentExecutionId": { "type": "string", "minLength": 0, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "title",
+        "description",
+        "followUpType",
+        "priority",
+        "status",
+        "dueAt",
+        "completedAt",
+        "customerId",
+        "leadId",
+        "dealId",
+        "assignedUserId",
+        "linkedWorkflowRunId",
+        "linkedAgentExecutionId",
+        "createdBy",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/organizations/{organizationId}": {
+      "schema": { "$ref": "#/entities/Organization" },
+      "description": "Tenant organization workspace documents."
+    },
+    "/organizations/{organizationId}/profile/{profileId}": {
+      "schema": { "$ref": "#/entities/OrganizationProfile" },
+      "description": "Organization profile, branding, address, and contact settings."
+    },
+    "/organizations/{organizationId}/memberships/{membershipId}": {
+      "schema": { "$ref": "#/entities/OrganizationMembership" },
+      "description": "User memberships and roles scoped inside an organization."
+    },
+    "/organizations/{organizationId}/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Organization-scoped AI Workspace conversations owned by members."
+    },
+    "/organizations/{organizationId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ConversationMessage" },
+      "description": "Messages belonging to an organization-scoped AI Workspace conversation."
+    },
+    "/organizations/{organizationId}/ai_usage/{usageId}": {
+      "schema": { "$ref": "#/entities/AiUsageRecord" },
+      "description": "AI token and latency usage metering records isolated per organization."
+    },
+    "/organizations/{organizationId}/integrations/{providerId}": {
+      "schema": { "$ref": "#/entities/OrganizationIntegration" },
+      "description": "Non-secret integration connection state and scopes isolated per organization."
+    },
+    "/organizations/{organizationId}/integration_approvals/{approvalId}": {
+      "schema": { "$ref": "#/entities/IntegrationApproval" },
+      "description": "Human approval requests for sensitive external actions isolated per organization."
+    },
+    "/organizations/{organizationId}/integration_logs/{logId}": {
+      "schema": { "$ref": "#/entities/IntegrationActivityLog" },
+      "description": "Append-only integration connection and execution audit log isolated per organization."
+    },
+    "/organizations/{organizationId}/orchestrator_tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/OrchestrationTask" },
+      "description": "Organization-scoped AI Orchestrator task execution records."
+    },
+    "/organizations/{organizationId}/orchestrator_tasks/{taskId}/steps/{stepId}": {
+      "schema": { "$ref": "#/entities/OrchestrationStep" },
+      "description": "Decomposed orchestration sub-tasks with controlled tool permissions and retry state."
+    },
+    "/organizations/{organizationId}/orchestrator_tasks/{taskId}/logs/{logId}": {
+      "schema": { "$ref": "#/entities/OrchestrationLog" },
+      "description": "Append-only AI Orchestrator execution audit trail."
+    },
+    "/organizations/{organizationId}/specialist_agents/{agentId}": {
+      "schema": { "$ref": "#/entities/SpecialistAgentConfig" },
+      "description": "Organization-scoped Specialist Agent status, active version, and tool allowlist."
+    },
+    "/organizations/{organizationId}/specialist_agents/{agentId}/versions/{versionId}": {
+      "schema": { "$ref": "#/entities/SpecialistAgentVersion" },
+      "description": "Immutable instruction version history per organization Specialist Agent."
+    },
+    "/organizations/{organizationId}/agent_executions/{executionId}": {
+      "schema": { "$ref": "#/entities/SpecialistAgentExecution" },
+      "description": "Append-only Specialist Agent execution history and token metering isolated per organization."
+    },
+    "/organizations/{organizationId}/knowledge_collections/{collectionId}": {
+      "schema": { "$ref": "#/entities/KnowledgeCollection" },
+      "description": "Organization-scoped Knowledge Hub collections for organizing private company materials."
+    },
+    "/organizations/{organizationId}/knowledge_sources/{sourceId}": {
+      "schema": { "$ref": "#/entities/KnowledgeSource" },
+      "description": "Organization-scoped Knowledge Hub sources, metadata, and processing status."
+    },
+    "/organizations/{organizationId}/knowledge_processing_jobs/{jobId}": {
+      "schema": { "$ref": "#/entities/KnowledgeProcessingRecord" },
+      "description": "Processing pipeline execution records for Knowledge Hub text extraction and indexing."
+    },
+    "/organizations/{organizationId}/knowledge_chunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/KnowledgeChunkRecord" },
+      "description": "Searchable indexed text chunks linked to organization Knowledge Hub sources."
+    },
+    "/organizations/{organizationId}/documents/{documentId}": {
+      "schema": { "$ref": "#/entities/DocumentRecord" },
+      "description": "Organization-scoped Document Intelligence files, extracted summaries, and validation status."
+    },
+    "/organizations/{organizationId}/document_jobs/{jobId}": {
+      "schema": { "$ref": "#/entities/DocumentProcessingJob" },
+      "description": "Execution history of Document Intelligence extraction, AI analysis, and validation pipeline jobs."
+    },
+    "/organizations/{organizationId}/approval_requests/{approvalId}": {
+      "schema": { "$ref": "#/entities/ApprovalRequest" },
+      "description": "Human Approval Center requests gating sensitive AI, integration, document, and workflow actions."
+    },
+    "/organizations/{organizationId}/approval_requests/{approvalId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/ApprovalComment" },
+      "description": "Immutable reviewer and requester comment thread attached to an approval request."
+    },
+    "/organizations/{organizationId}/approval_requests/{approvalId}/audit/{auditId}": {
+      "schema": { "$ref": "#/entities/ApprovalAuditRecord" },
+      "description": "Strictly immutable append-only audit trail for every approval action and status transition."
+    },
+    "/organizations/{organizationId}/approval_notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/ApprovalNotification" },
+      "description": "Status notifications for approval requests isolated per organization and recipient."
+    },
+    "/organizations/{organizationId}/workflows/{workflowId}": {
+      "schema": { "$ref": "#/entities/WorkflowDefinition" },
+      "description": "Organization-scoped automated workflow definitions and settings."
+    },
+    "/organizations/{organizationId}/workflows/{workflowId}/versions/{versionId}": {
+      "schema": { "$ref": "#/entities/WorkflowVersion" },
+      "description": "Immutable version snapshots of workflow definitions and graphs."
+    },
+    "/organizations/{organizationId}/workflow_runs/{runId}": {
+      "schema": { "$ref": "#/entities/WorkflowRun" },
+      "description": "Workflow execution runs isolated per organization."
+    },
+    "/organizations/{organizationId}/workflow_runs/{runId}/step_runs/{stepRunId}": {
+      "schema": { "$ref": "#/entities/WorkflowStepRun" },
+      "description": "Per-step execution logs, retry state, and outputs for workflow runs."
+    },
+    "/organizations/{organizationId}/workflow_runs/{runId}/audit/{auditId}": {
+      "schema": { "$ref": "#/entities/WorkflowAuditLog" },
+      "description": "Immutable append-only execution audit log entries for workflow runs."
+    },
+    "/organizations/{organizationId}/team_invitations/{invitationId}": {
+      "schema": { "$ref": "#/entities/TeamInvitation" },
+      "description": "Organization-scoped team invitations tracked for email acceptance, expiry, and revocation."
+    },
+    "/organizations/{organizationId}/role_policies/{role}": {
+      "schema": { "$ref": "#/entities/OrgRolePolicy" },
+      "description": "Dynamic per-organization role permission policy overrides."
+    },
+    "/organizations/{organizationId}/member_permissions/{userId}": {
+      "schema": { "$ref": "#/entities/MemberPermissionOverride" },
+      "description": "Per-member permission grant and revoke overrides isolated per organization."
+    },
+    "/organizations/{organizationId}/team_audit/{logId}": {
+      "schema": { "$ref": "#/entities/TeamAuditLog" },
+      "description": "Immutable append-only audit log for team membership, role, and permission changes."
+    },
+    "/organizations/{organizationId}/usage_events/{eventId}": {
+      "schema": { "$ref": "#/entities/UsageEvent" },
+      "description": "Immutable AI usage, token, latency, and cost telemetry records isolated per organization."
+    },
+    "/organizations/{organizationId}/activity_events/{eventId}": {
+      "schema": { "$ref": "#/entities/ActivityEvent" },
+      "description": "Immutable operational workspace activity events separated from security audit trails."
+    },
+    "/organizations/{organizationId}/security_audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/SecurityAuditLog" },
+      "description": "Immutable security, RBAC, access-control, and governance audit logs restricted to audit-authorized roles."
+    },
+    "/organizations/{organizationId}/billing_subscription/{subscriptionId}": {
+      "schema": { "$ref": "#/entities/BillingSubscription" },
+      "description": "Server-managed subscription state isolated per organization and locked against client writes."
+    },
+    "/organizations/{organizationId}/billing_invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/BillingInvoice" },
+      "description": "Verified Stripe invoice records isolated per organization and locked against client writes."
+    },
+    "/organizations/{organizationId}/billing_events/{eventId}": {
+      "schema": { "$ref": "#/entities/BillingEventLog" },
+      "description": "Immutable billing event log entries isolated per organization and locked against client writes."
+    },
+    "/organizations/{organizationId}/sales_customers/{customerId}": {
+      "schema": { "$ref": "#/entities/SalesCustomer" },
+      "description": "Organization-scoped Sales & Customers CRM customer accounts."
+    },
+    "/organizations/{organizationId}/sales_leads/{leadId}": {
+      "schema": { "$ref": "#/entities/SalesLead" },
+      "description": "Organization-scoped sales leads awaiting qualification and customer conversion."
+    },
+    "/organizations/{organizationId}/sales_pipeline_stages/{stageId}": {
+      "schema": { "$ref": "#/entities/SalesPipelineStage" },
+      "description": "Organization-scoped sales pipeline stage definitions."
+    },
+    "/organizations/{organizationId}/sales_deals/{dealId}": {
+      "schema": { "$ref": "#/entities/SalesDeal" },
+      "description": "Organization-scoped sales deals and pipeline opportunities."
+    },
+    "/organizations/{organizationId}/sales_message_threads/{threadId}": {
+      "schema": { "$ref": "#/entities/SalesMessageThread" },
+      "description": "Organization-scoped customer message threads."
+    },
+    "/organizations/{organizationId}/sales_message_threads/{threadId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/SalesThreadMessage" },
+      "description": "Immutable message entries belonging to a Sales & Customers message thread."
+    },
+    "/organizations/{organizationId}/sales_followups/{followUpId}": {
+      "schema": { "$ref": "#/entities/SalesFollowUp" },
+      "description": "Organization-scoped follow-up tasks and outreach reminders."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles containing private PII, accessible only by the owner."
+    },
+    "/users/{userId}/organizations/{organizationId}": {
+      "schema": { "$ref": "#/entities/UserOrganizationRef" },
+      "description": "User-scoped index of active organization memberships."
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/UserSession" },
+      "description": "Per-user active and revoked session records."
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Personal AI Workspace conversations for users prior to creating or selecting a company workspace."
+    },
+    "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ConversationMessage" },
+      "description": "Messages belonging to a user's personal AI Workspace conversation."
+    },
+    "/users/{userId}/ai_usage/{usageId}": {
+      "schema": { "$ref": "#/entities/AiUsageRecord" },
+      "description": "AI token and latency usage metering records for personal workspace scope."
+    },
+    "/users/{userId}/orchestrator_tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/OrchestrationTask" },
+      "description": "Personal workspace AI Orchestrator task execution records."
+    },
+    "/users/{userId}/orchestrator_tasks/{taskId}/steps/{stepId}": {
+      "schema": { "$ref": "#/entities/OrchestrationStep" },
+      "description": "Decomposed orchestration sub-tasks in personal workspace scope."
+    },
+    "/users/{userId}/orchestrator_tasks/{taskId}/logs/{logId}": {
+      "schema": { "$ref": "#/entities/OrchestrationLog" },
+      "description": "Append-only AI Orchestrator execution logs in personal workspace scope."
+    },
+    "/_meta/{migrationId}": {
+      "schema": { "$ref": "#/entities/MigrationRecord" },
+      "description": "System migration metadata locked against client writes."
+    }
+  }
+}

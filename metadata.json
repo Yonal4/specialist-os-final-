@@ -1,0 +1,8 @@
+{
+  "name": "Specialist OS",
+  "description": "Specialist OS is an AI-powered specialist management platform for orchestrating AI agents, business workflows, document intelligence, and human approvals.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

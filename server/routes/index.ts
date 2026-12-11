@@ -1,0 +1,34 @@
+import { Router } from 'express';
+import { aiRouter } from './ai.ts';
+import { agentsRouter } from './agents.ts';
+import { analyticsRouter } from './analytics.ts';
+import { approvalsRouter } from './approvals.ts';
+import { authRouter } from './auth.ts';
+import { billingRouter } from './billing.ts';
+import { documentsRouter } from './documents.ts';
+import { healthRouter } from './health.ts';
+import { integrationsRouter } from './integrations.ts';
+import { knowledgeRouter } from './knowledge.ts';
+import { orchestratorRouter } from './orchestrator.ts';
+import { organizationsRouter } from './organizations.ts';
+import { salesRouter } from './sales.ts';
+import { teamRouter } from './team.ts';
+import { workflowsRouter } from './workflows.ts';
+
+export const apiRouter = Router();
+
+apiRouter.use(healthRouter);
+apiRouter.use(authRouter);
+apiRouter.use(organizationsRouter);
+apiRouter.use(teamRouter);
+apiRouter.use(analyticsRouter);
+apiRouter.use(billingRouter);
+apiRouter.use(aiRouter);
+apiRouter.use(agentsRouter);
+apiRouter.use(orchestratorRouter);
+apiRouter.use(integrationsRouter);
+apiRouter.use(knowledgeRouter);
+apiRouter.use(documentsRouter);
+apiRouter.use(approvalsRouter);
+apiRouter.use(workflowsRouter);
+apiRouter.use(salesRouter);
