@@ -2,6 +2,7 @@ import { Router, type Response } from 'express';
 import { ValidationError } from '../lib/errors.ts';
 import {
   marketingBrandProfileInputSchema,
+  marketingImageRequestSchema,
   marketingListQuerySchema,
   marketingResourceCreateSchema,
   marketingResourceUpdateSchema,
@@ -28,10 +29,12 @@ import {
   duplicateMarketingCampaign,
   requestMarketingCampaignApproval,
 } from '../services/marketingService.ts';
+import { createMarketingImageGeneration, getMarketingImageJob, getMarketingGeneratedImage, getMarketingImageProviderConfiguration } from '../services/marketingImageService.ts';
 
 export const marketingRouter = Router();
 const readLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 120, keyPrefix: 'marketing-read' });
 const writeLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 30, keyPrefix: 'marketing-write' });
+const imageGenerationLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 8, keyPrefix: 'marketing-image-generation' });
 marketingRouter.use('/v1/marketing', requireAuth, requireVerifiedEmail);
 
 function resourceId(value: string | string[] | undefined): string {
@@ -44,6 +47,25 @@ function organizationId(value: unknown): string {
   if (!parsed.success) throw new ValidationError('A valid organizationId is required.');
   return parsed.data;
 }
+
+marketingRouter.get('/v1/marketing/images/providers', readLimiter, (req: AuthRequest, res: Response) => {
+  const data=getMarketingImageProviderConfiguration({organizationId:organizationId(req.query.organizationId),userId:req.authUser!.uid});
+  res.status(200).json({data});
+});
+marketingRouter.post('/v1/marketing/images/jobs', imageGenerationLimiter, validateBody(marketingImageRequestSchema), (req: AuthRequest, res: Response) => {
+  const input=req.body as import('../lib/marketing/apiTypes.ts').MarketingImageRequest;
+  const job=createMarketingImageGeneration({organizationId:input.organizationId,userId:req.authUser!.uid,input});
+  res.status(202).json({data:job});
+});
+marketingRouter.get('/v1/marketing/images/jobs/:jobId', readLimiter, (req: AuthRequest, res: Response) => {
+  const jobId=resourceId(req.params.jobId);
+  const job=getMarketingImageJob({organizationId:organizationId(req.query.organizationId),userId:req.authUser!.uid,jobId});
+  res.status(200).json({data:job});
+});
+marketingRouter.get('/v1/marketing/images/assets/:assetId', readLimiter, (req: AuthRequest, res: Response) => {
+  const data=getMarketingGeneratedImage({organizationId:organizationId(req.query.organizationId),userId:req.authUser!.uid,assetId:resourceId(req.params.assetId)});
+  res.status(200).json({data});
+});
 
 marketingRouter.get('/v1/marketing/resources', readLimiter, (req: AuthRequest, res: Response) => {
   const parsed = marketingListQuerySchema.safeParse(req.query);

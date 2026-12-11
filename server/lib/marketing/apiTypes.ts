@@ -26,6 +26,33 @@ export const marketingCampaignSchema = z.object({
 export type MarketingCampaign = z.infer<typeof marketingCampaignSchema>;
 export interface MarketingCampaignHistory { id:string; action:string; actorUserId:string; note?:string; createdAt:string; }
 
+export const MARKETING_IMAGE_PROVIDERS = ['openai','gemini'] as const;
+export type MarketingImageProviderId = (typeof MARKETING_IMAGE_PROVIDERS)[number];
+export const MARKETING_IMAGE_MODELS = {
+  openai: ['gpt-image-2.6-sunburst','gpt-image-2.6-flare'],
+  gemini: ['gemini-nano-banana-3','gemini-3.1-flash-image'],
+} as const;
+export const marketingImageRequestSchema = z.object({
+  organizationId: tenantIdSchema,
+  provider: z.enum(MARKETING_IMAGE_PROVIDERS),
+  model: z.string().trim().min(1).max(100),
+  operation: z.enum(['generate','edit']),
+  prompt: z.string().trim().min(3).max(4000),
+  aspectRatio: z.enum(['1:1','16:9','9:16','4:3','3:4','3:2','2:3','4:5','5:4']),
+  resolution: z.enum(['1K','2K','4K']),
+  outputFormat: z.enum(['png','jpeg','webp']),
+  variationCount: z.number().int().min(1).max(4).default(1),
+  referenceImages: z.array(z.object({
+    fileName:z.string().trim().min(1).max(200),
+    mimeType:z.enum(['image/png','image/jpeg','image/webp']),
+    base64Data:z.string().min(1).max(9_500_000),
+  }).strict()).max(4).default([]),
+}).strict().superRefine((value,ctx)=>{
+  if(value.operation==='edit'&&!value.referenceImages.length)ctx.addIssue({code:'custom',path:['referenceImages'],message:'Image editing requires a reference image.'});
+  if(value.provider==='gemini'&&value.outputFormat==='webp')ctx.addIssue({code:'custom',path:['outputFormat'],message:'Gemini image generation supports PNG or JPEG output in this module.'});
+});
+export type MarketingImageRequest = Omit<z.infer<typeof marketingImageRequestSchema>,'organizationId'> & { organizationId:string };
+
 export const marketingResourceCreateSchema = z.object({
   organizationId: tenantIdSchema,
   kind: marketingResourceKindSchema,
@@ -60,19 +87,12 @@ export const marketingListQuerySchema = z.object({
 export type MarketingResourceCreate = z.infer<typeof marketingResourceCreateSchema>;
 export type MarketingResourceUpdate = Omit<z.infer<typeof marketingResourceUpdateSchema>, 'organizationId'>;
 export interface MarketingListFilters {
-  organizationId: string;
-  userId?: string;
-  kind?: MarketingResourceKind;
-  status?: MarketingResourceStatus;
-  q?: string;
-  page: number;
-  pageSize: number;
+  organizationId: string; userId?: string; kind?: MarketingResourceKind; status?: MarketingResourceStatus; q?: string; page: number; pageSize: number;
 }
 
 export const marketingSettingsInputSchema = z.object({
   organizationId: tenantIdSchema,
-  enabled: z.boolean(),
-  defaultMode: z.enum(['assistant', 'autonomous']),
+  enabled: z.boolean(), defaultMode: z.enum(['assistant', 'autonomous']),
   approvalRequiredForExternalWrites: z.boolean().default(true),
   autonomyBudget: z.object({
     currency: z.string().trim().length(3).transform((value) => value.toUpperCase()),

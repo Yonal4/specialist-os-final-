@@ -5,7 +5,7 @@ import { ArrowRight, BarChart3, Megaphone, Plus, RefreshCw, Sparkles, Trash2 } f
 import { Button, EmptyState, GlassCard, PageHeader, StatusTag } from '../components/ui';
 import { useWorkspace } from '../contexts/WorkspaceContext';
 import { ApiClientError, apiClient } from '../lib/api';
-import type { KnowledgeCitation, KnowledgeCollectionRecord, KnowledgeSourceRecord, MarketingBrandProfileRecord, MarketingResourceKind, MarketingResourceRecord, MarketingSettingsRecord, RouteId } from '../types';
+import type { KnowledgeCitation, KnowledgeCollectionRecord, KnowledgeSourceRecord, MarketingBrandProfileRecord, MarketingResourceKind, MarketingResourceRecord, MarketingSettingsRecord, MarketingImageJobRecord, MarketingImageProviderConfiguration, MarketingImageProviderId, RouteId } from '../types';
 
 type MarketingContentEnvelope = {schemaVersion?:number;content?:string;contentType?:string;channel?:string;language?:string;audience?:string;objective?:string;campaignId?:string;mediaAssetId?:string;scheduledAt?:string;approvalId?:string;approvalStatus?:string;versions?:{version:number;content:string;savedAt:string}[]};
 type Section = 'overview' | 'strategy' | 'campaigns' | 'content' | 'media-studio' | 'library' | 'social' | 'youtube' | 'email' | 'leads' | 'workflows' | 'analytics' | 'manager' | 'integrations' | 'settings' | 'brand';
@@ -15,7 +15,6 @@ const RESOURCE_KIND: Partial<Record<Section, MarketingResourceKind>> = {
   social:'social_account', email:'email_campaign', leads:'lead',
 };
 const UNAVAILABLE: Partial<Record<Section,string>> = {
-  'media-studio':'AI image/video generation is not connected to a provider yet.',
   youtube:'YouTube account publishing and performance data are not available yet.',
   workflows:'Marketing-specific workflow templates and runs are not available yet.',
   analytics:'The Marketing API does not yet provide reach, engagement, conversions, spend, or campaign time-series data.',
@@ -94,6 +93,19 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
   const [contentCampaignId,setContentCampaignId]=useState('');
   const [contentMediaId,setContentMediaId]=useState('');
   const [contentSchedule,setContentSchedule]=useState('');
+  const [imageProviderConfiguration,setImageProviderConfiguration]=useState<MarketingImageProviderConfiguration|null>(null);
+  const [imageProvider,setImageProvider]=useState<MarketingImageProviderId>('openai');
+  const [imageModel,setImageModel]=useState('gpt-image-2.6-sunburst');
+  const [imagePrompt,setImagePrompt]=useState('');
+  const [imageOperation,setImageOperation]=useState<'generate'|'edit'>('generate');
+  const [imageAspectRatio,setImageAspectRatio]=useState('1:1');
+  const [imageResolution,setImageResolution]=useState('1K');
+  const [imageFormat,setImageFormat]=useState<'png'|'jpeg'|'webp'>('png');
+  const [imageVariations,setImageVariations]=useState(1);
+  const [imageReferenceFile,setImageReferenceFile]=useState<File|null>(null);
+  const [imageJob,setImageJob]=useState<MarketingImageJobRecord|null>(null);
+  const [imageSubmitting,setImageSubmitting]=useState(false);
+  const [imagePreviews,setImagePreviews]=useState<Record<string,string>>({});
 
   const load = useCallback(async()=>{
     const requestId=++loadSequenceRef.current;
@@ -122,6 +134,18 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
         if(isCurrent())setResources([...products.data,...competitors.data]);
       } catch(err) { if(isCurrent())setError(ERROR_MESSAGE(err)); }
       finally { if(isCurrent())setLoading(false); }
+      return;
+    }
+    if(section==='media-studio'){
+      setLoading(true);setError('');
+      try{
+        const [assets,providers]=await Promise.all([
+          apiClient.marketing.resources({organizationId:activeOrganizationId,kind:'media_asset',pageSize:100}),
+          apiClient.marketing.imageProviders(activeOrganizationId),
+        ]);
+        if(isCurrent()){setResources(assets.data);setImageProviderConfiguration(providers.data);}
+      }catch(err){if(isCurrent())setError(ERROR_MESSAGE(err));}
+      finally{if(isCurrent())setLoading(false);}
       return;
     }
     if(section==='content'){
@@ -155,7 +179,7 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
   useEffect(()=>{
     setResources([]);setBrand(null);setBrandCollection(null);setBrandSources([]);setKnowledgeQuery('');setKnowledgeHits([]);setBrandAssetFile(null);setSettings(null);
     setStrategyGoal('');setStrategyName('');setStrategyBudget('');setStrategyTimeline('90 days');setStrategyDraft('');setSelectedStrategyId('');setSelectedGoalId('');setStrategyConversationId('');
-    setStrategyMode('assistant');setPerformanceNotes('');setContentSelectedId('');setContentDraft('');setContentTitle('');setContentConversationId('');setLoading(false);setSaving(false);setStrategyGenerating(false);
+    setStrategyMode('assistant');setPerformanceNotes('');setImageProviderConfiguration(null);setImageJob(null);setImagePrompt('');setImageReferenceFile(null);setImagePreviews({});setContentSelectedId('');setContentDraft('');setContentTitle('');setContentConversationId('');setLoading(false);setSaving(false);setStrategyGenerating(false);
   },[activeOrganizationId]);
   useEffect(()=>{
     if(!['settings','brand','strategy'].includes(section)||!activeOrganizationId)return;
@@ -489,6 +513,71 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
     const route=nonMarketingRoute[section];
     return <GlassCard className="sos-mkt-panel"><div className="sos-mkt-notice">{UNAVAILABLE[section]||'This channel is prepared in the Marketing catalog, but provider execution is not configured yet.'}</div>{route&&<Button variant="outline" onClick={()=>onNavigate(route)}>Open {route==='ai-workspace'?'AI Workspace':route==='analytics'?'Analytics':route==='workflows'?'Workflows':'Integrations'} <ArrowRight size={15}/></Button>}</GlassCard>;
   };
+  const imageAssets=resources.filter(r=>r.kind==='media_asset'&&r.tags.includes('generated-image'));
+  const selectedImageCapabilities=imageProviderConfiguration?.providers.find(item=>item.id===imageProvider)?.models.find(model=>model.model===imageModel);
+  const selectedImageProvider=imageProviderConfiguration?.providers.find(item=>item.id===imageProvider);
+  useEffect(()=>{
+    const models=imageProviderConfiguration?.providers.find(item=>item.id===imageProvider)?.models||[];
+    if(models.length&&!models.some(model=>model.model===imageModel))setImageModel(models[0].model);
+    const current=models.find(model=>model.model===imageModel);
+    if(current&&!current.outputFormats.includes(imageFormat))setImageFormat(current.outputFormats[0] as 'png'|'jpeg'|'webp');
+    if(current&&!current.aspectRatios.includes(imageAspectRatio))setImageAspectRatio(current.aspectRatios[0]);
+    if(current&&!current.resolutions.includes(imageResolution))setImageResolution(current.resolutions[0]);
+  },[imageProviderConfiguration,imageProvider,imageModel,imageFormat,imageAspectRatio,imageResolution]);
+  const generateMarketingImage=async()=>{
+    if(!activeOrganizationId||!canManageMarketing||!imagePrompt.trim()||!selectedImageProvider?.configured||!selectedImageCapabilities)return;
+    if(imageOperation==='edit'&&!imageReferenceFile){setError('Choose a reference image to edit.');return;}
+    if(imageReferenceFile&&imageReferenceFile.size>7*1024*1024){setError('Reference image must be 7 MB or smaller.');return;}
+    setImageSubmitting(true);setError('');setNotice('');
+    try{
+      const profile=await apiClient.marketing.getBrandProfile(activeOrganizationId).catch(()=>({data:null}));
+      const brandContext=profile.data?'\n\nBrand context: '+profile.data.brandName+'; colors '+profile.data.primaryColor+' and '+profile.data.secondaryColor+'; voice '+profile.data.voiceTraits.join(', ')+'. Guidelines: '+profile.data.brandGuidelines+'. Restrictions: '+profile.data.prohibitedClaims.join('; ')+'. Respect these brand constraints.':'';
+      const extension=imageReferenceFile?.name.toLowerCase().split('.').pop();
+      const mime=imageReferenceFile?.type||({png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp'} as Record<string,string>)[extension||''];
+      if(imageReferenceFile&&(!mime||!['image/png','image/jpeg','image/webp'].includes(mime))){setError('Reference image must be PNG, JPEG or WebP.');return;}
+      const referenceImages=imageReferenceFile?[{fileName:imageReferenceFile.name,mimeType:mime as 'image/png'|'image/jpeg'|'image/webp',base64Data:await readFileAsBase64(imageReferenceFile)}]:[];
+      const result=await apiClient.marketing.createImageJob({organizationId:activeOrganizationId,provider:imageProvider,model:imageModel,operation:imageOperation,prompt:imagePrompt.trim()+brandContext,aspectRatio:imageAspectRatio,resolution:imageResolution,outputFormat:imageFormat,variationCount:imageVariations,referenceImages});
+      if(activeOrgRef.current===activeOrganizationId){setImageJob(result.data);setNotice('Image job queued. The result will appear only after the provider returns a verified image.');}
+    }catch(err){if(activeOrgRef.current===activeOrganizationId)setError(ERROR_MESSAGE(err));}
+    finally{if(activeOrgRef.current===activeOrganizationId)setImageSubmitting(false);}
+  };
+  useEffect(()=>{
+    if(!imageJob||!['queued','running'].includes(imageJob.status)||section!=='media-studio')return;
+    let live=true;let timer:ReturnType<typeof setTimeout>;
+    const poll=async()=>{try{const result=await apiClient.marketing.getImageJob(activeOrganizationId,imageJob.id);if(!live)return;setImageJob(result.data);if(result.data.status==='succeeded'){setNotice('Image generation completed. Generated assets are saved in this organization’s Media Library.');setRefreshToken(n=>n+1);return;}if(result.data.status==='failed'){setError(result.data.errorMessage||'Image generation failed.');return;}}catch(err){if(live)setError(ERROR_MESSAGE(err));}if(live)timer=setTimeout(()=>void poll(),2000);};
+    timer=setTimeout(()=>void poll(),1200);return()=>{live=false;clearTimeout(timer);};
+  },[imageJob?.id,imageJob?.status,activeOrganizationId,section]);
+  const renderImageStudio=()=> <div className="sos-mkt-root">
+    <GlassCard className="sos-mkt-panel">
+      <h2 className="sos-h2">AI Image Studio</h2>
+      <p className="sub">Generate or edit images with organization brand context. Provider credentials stay on the server. Generated images remain media assets and are never published automatically.</p>
+      {!imageProviderConfiguration?<p className="sub">Loading provider capabilities…</p>:<div className="sos-mkt-form">
+        <label>Provider<select value={imageProvider} onChange={e=>setImageProvider(e.target.value as MarketingImageProviderId)}>{imageProviderConfiguration.providers.map(provider=><option key={provider.id} value={provider.id}>{provider.id==='openai'?'OpenAI':'Google Gemini'}{provider.configured?'':' · credentials not configured'}</option>)}</select></label>
+        <label>Model<select value={imageModel} onChange={e=>setImageModel(e.target.value)}>{(selectedImageProvider?.models||[]).map(model=><option key={model.model} value={model.model}>{model.model}</option>)}</select></label>
+        {!selectedImageProvider?.configured&&<p className="sub">This provider is not configured on the server. Set its API key to enable generation.</p>}
+        {selectedImageProvider?.configured&&!selectedImageCapabilities&&<p className="sub">No supported models are currently available.</p>}
+        <label>Operation<select value={imageOperation} onChange={e=>setImageOperation(e.target.value as 'generate'|'edit')}><option value="generate">Text to image</option><option value="edit">Edit with reference image</option></select></label>
+        <label>Prompt<textarea rows={4} maxLength={4000} value={imagePrompt} onChange={e=>setImagePrompt(e.target.value)} placeholder="Describe the image, subject, composition and intended channel."/></label>
+        <label>Reference image{imageOperation==='edit'?' (required)':' (optional)'}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>setImageReferenceFile(e.target.files?.[0]||null)}/></label>
+        <label>Aspect ratio<select value={imageAspectRatio} onChange={e=>setImageAspectRatio(e.target.value)}>{(selectedImageCapabilities?.aspectRatios||['1:1']).map(v=><option key={v}>{v}</option>)}</select></label>
+        <label>Resolution<select value={imageResolution} onChange={e=>setImageResolution(e.target.value)}>{(selectedImageCapabilities?.resolutions||['1K']).map(v=><option key={v}>{v}</option>)}</select></label>
+        <label>Format<select value={imageFormat} onChange={e=>setImageFormat(e.target.value as 'png'|'jpeg'|'webp')}>{(selectedImageCapabilities?.outputFormats||['png']).map(v=><option key={v}>{v}</option>)}</select></label>
+        <label>Variations<select value={imageVariations} onChange={e=>setImageVariations(Number(e.target.value))}>{[1,2,3,4].map(v=><option key={v} value={v}>{v}</option>)}</select></label>
+        <Button disabled={!canManageMarketing||imageSubmitting||!selectedImageProvider?.configured||!selectedImageCapabilities||!imagePrompt.trim()||(imageOperation==='edit'&&!imageReferenceFile)} onClick={()=>void generateMarketingImage()}><Sparkles size={15}/> Generate images</Button>
+        {!canManageMarketing&&<p className="sub">Marketing manage permission is required to generate images.</p>}
+      </div>}
+      {imageJob&&<div className="sos-mkt-notice" role="status">Job {imageJob.status} · {imageJob.completedCount}/{imageJob.requestedCount} generated · {imageJob.estimatedCostUsd===null?'Provider cost not reported':new Intl.NumberFormat(undefined,{style:'currency',currency:'USD'}).format(imageJob.estimatedCostUsd)}{imageJob.errorMessage?' · '+imageJob.errorMessage:''}</div>}
+    </GlassCard>
+    <GlassCard className="sos-mkt-panel"><h2 className="sos-h2">Generated media</h2>
+      {loading?<p className="sub">Loading organization media…</p>:imageAssets.length===0?<p className="sub">No generated images are saved for this organization yet.</p>:<div className="sos-mkt-grid">{imageAssets.map(asset=><article key={asset.id} className="sos-mkt-item"><strong>{asset.name}</strong><p className="sub">{asset.summary}</p>{imagePreviews[asset.id]?<img src={imagePreviews[asset.id]} alt={asset.name} style={{display:'block',maxWidth:'100%',maxHeight:320,objectFit:'contain'}}/>:<Button size="sm" variant="outline" disabled={imageSubmitting} onClick={()=>void loadImagePreview(asset.id)}>Load image</Button>}<Button size="sm" variant="outline" disabled={!canManageMarketing} onClick={()=>void removeResource(asset)}>Delete asset</Button></article>)}</div>}
+    </GlassCard>
+  </div>;
+  const loadImagePreview=async(assetId:string)=>{
+    if(!activeOrganizationId)return;setImageSubmitting(true);
+    try{const result=await apiClient.marketing.getGeneratedImage(activeOrganizationId,assetId);if(activeOrgRef.current===activeOrganizationId)setImagePreviews(current=>({...current,[assetId]:'data:'+result.data.mimeType+';base64,'+result.data.base64Data}));}
+    catch(err){if(activeOrgRef.current===activeOrganizationId)setError(ERROR_MESSAGE(err));}
+    finally{if(activeOrgRef.current===activeOrganizationId)setImageSubmitting(false);}
+  };
   const renderContent=()=> <div className="sos-mkt-root">
     <GlassCard className="sos-mkt-panel">
       <h2 className="sos-h2">AI Content Studio</h2>
@@ -616,7 +705,8 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
   else if(section==='overview')body=renderOverview();
   else if(section==='settings')body=renderSettings();
   else if(section==='content')body=renderContent();
-  else if(['media-studio','youtube','workflows','analytics','manager','integrations'].includes(section))body=section==='integrations'?<GlassCard className="sos-mkt-panel"><p className="sub">Manage provider connections using the existing organization integration system.</p><Button onClick={()=>onNavigate('integrations')}>Open Integrations</Button></GlassCard>:renderUnavailable();
+  else if(section==='media-studio')body=renderImageStudio();
+  else if(['youtube','workflows','analytics','manager','integrations'].includes(section))body=section==='integrations'?<GlassCard className="sos-mkt-panel"><p className="sub">Manage provider connections using the existing organization integration system.</p><Button onClick={()=>onNavigate('integrations')}>Open Integrations</Button></GlassCard>:renderUnavailable();
   else body=<div className="sos-mkt-root">
     <div className="sos-mkt-filterbar"><label>Search<input type="search" placeholder="Search name, summary, tags" value={query} onChange={e=>setQuery(e.target.value)}/></label><label>Status<select value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="">All statuses</option>{['draft','planning','pending_approval','approved','scheduled','active','paused','completed','cancelled','failed','archived'].map(s=><option key={s}>{s}</option>)}</select></label><Button size="sm" variant="outline" onClick={()=>setRefreshToken(n=>n+1)}><RefreshCw size={14}/> Refresh</Button><Button size="sm" onClick={()=>setCreateOpen(true)}><Plus size={14}/> New {sectionLabel.replace(/s$/,'')}</Button></div>
     {renderCreate()}

@@ -2334,6 +2334,20 @@ export type MarketingResourceKind =
   | 'media_asset' | 'social_account' | 'email_campaign' | 'contact'
   | 'audience_segment' | 'lead' | 'analytics';
 export type MarketingResourceStatus = 'draft' | 'active' | 'paused' | 'archived' | 'completed';
+export type MarketingImageProviderId = 'openai'|'gemini';
+export interface MarketingImageModelCapability {
+ provider:MarketingImageProviderId;model:string;aspectRatios:string[];resolutions:string[];outputFormats:string[];
+ supportsTextToImage:boolean;supportsImageToImage:boolean;maxReferenceImages:number;supportsNativeVariations:boolean;
+}
+export interface MarketingImageProviderConfiguration {providers:{id:MarketingImageProviderId;configured:boolean;models:MarketingImageModelCapability[]}[]}
+export interface MarketingImageJobRecord {
+ id:string;organizationId:string;createdBy:string;provider:MarketingImageProviderId;model:string;operation:'generate'|'edit';
+ status:'queued'|'running'|'succeeded'|'failed';aspectRatio:string;resolution:string;outputFormat:string;
+ requestedCount:number;completedCount:number;assetIds:string[];usage:{inputTokens?:number;outputTokens?:number;totalTokens?:number};
+ estimatedCostUsd:number|null;costStatus:'provider_did_not_report_cost'|'estimate_unavailable';
+ errorCode?:string;errorMessage?:string;createdAt:string;updatedAt:string;completedAt?:string;
+}
+export interface MarketingGeneratedImageData {assetId:string;mimeType:string;base64Data:string}
 export type MarketingCampaignChannel = 'facebook'|'instagram'|'linkedin'|'tiktok'|'youtube'|'email'|'website_blog'|'google_ads';
 export interface MarketingCampaignRecord { objective:string; targetAudience:string; channels:MarketingCampaignChannel[]; budget:{currency:string;amountMinor:number}; startsAt?:string; endsAt?:string; approvalId?:string; workflowId?:string; activities:{id?:string;channel:MarketingCampaignChannel;title:string;description:string;status:'planned'|'in_progress'|'completed'|'cancelled'}[]; }
 export interface MarketingCampaignHistoryRecord {id:string;action:string;actorUserId:string;note?:string;createdAt:string}

@@ -9,6 +9,7 @@ import type {
   MarketingResourceRecord,
   MarketingSettings,
 } from '../lib/marketing/apiTypes.ts';
+import { deleteMarketingGeneratedImage } from './marketingImageService.ts';
 import { marketingStore } from './marketingStore.ts';
 import { teamStore } from './teamStore.ts';
 
@@ -115,6 +116,7 @@ export function duplicateMarketingCampaign(params:{organizationId:string;userId:
 export function deleteMarketingResource(params: { organizationId: string; userId: string; id: string }) {
   const access = requireMarketingPermission(params.organizationId, params.userId, 'marketing:manage');
   const existing = marketingStore.get(params.organizationId, params.id);
+  if(existing.kind==='media_asset'&&existing.tags.includes('generated-image'))deleteMarketingGeneratedImage(params.organizationId,existing.id,existing.details);
   marketingStore.delete(params.organizationId, params.id);
   auditChange({
     organizationId: params.organizationId, userId: params.userId, role: access.role,

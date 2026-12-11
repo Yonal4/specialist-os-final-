@@ -72,7 +72,8 @@ export function createApiApp(): Express {
     if (
       req.path.startsWith('/api/v1/ai') ||
       req.path.startsWith('/api/v1/documents') ||
-      req.path.startsWith('/api/v1/knowledge')
+      req.path.startsWith('/api/v1/knowledge') ||
+      req.path.startsWith('/api/v1/marketing/images')
     ) {
       largeUploadJsonParser(req, res, next);
       return;

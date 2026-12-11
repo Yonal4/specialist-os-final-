@@ -55,6 +55,10 @@ import type {
   MembershipStatus,
   MessageFeedback,
   MarketingBrandProfileRecord,
+  MarketingGeneratedImageData,
+  MarketingImageJobRecord,
+  MarketingImageProviderConfiguration,
+  MarketingImageProviderId,
   MarketingResourceKind,
   MarketingResourceRecord,
   MarketingResourceStatus,
@@ -2371,6 +2375,14 @@ export const apiClient = {
   },
 
   marketing: {
+    imageProviders: (organizationId:string) =>
+      apiRequest<{data:MarketingImageProviderConfiguration}>(`/api/v1/marketing/images/providers?organizationId=${encodeURIComponent(organizationId)}`,{method:'GET'}),
+    createImageJob: (payload:{organizationId:string;provider:MarketingImageProviderId;model:string;operation:'generate'|'edit';prompt:string;aspectRatio:string;resolution:string;outputFormat:'png'|'jpeg'|'webp';variationCount:number;referenceImages:{fileName:string;mimeType:'image/png'|'image/jpeg'|'image/webp';base64Data:string}[]}) =>
+      apiRequest<{data:MarketingImageJobRecord}>('/api/v1/marketing/images/jobs',{method:'POST',body:JSON.stringify(payload)}),
+    getImageJob: (organizationId:string,jobId:string) =>
+      apiRequest<{data:MarketingImageJobRecord}>(`/api/v1/marketing/images/jobs/${encodeURIComponent(jobId)}?organizationId=${encodeURIComponent(organizationId)}`,{method:'GET'}),
+    getGeneratedImage: (organizationId:string,assetId:string) =>
+      apiRequest<{data:MarketingGeneratedImageData}>(`/api/v1/marketing/images/assets/${encodeURIComponent(assetId)}?organizationId=${encodeURIComponent(organizationId)}`,{method:'GET'}),
     resources: (params: { organizationId: string; kind?: MarketingResourceKind; status?: MarketingResourceStatus; q?: string; page?: number; pageSize?: number }) => {
       const qs = new URLSearchParams({ organizationId: params.organizationId });
       if (params.kind) qs.set('kind', params.kind);

@@ -58,3 +58,23 @@ Publishing and paid-media spend are intentionally not executed by this module. P
 Content Studio uses the existing AI Orchestrator conversation and organization Marketing/Knowledge Hub context. It supports channel-oriented social and ad copy, headlines, product and email copy, blog and SEO content, YouTube metadata, video scripts, repurposing, and variations. The prompt includes the selected language, channel, audience, objective, optional source text, saved brand voice/guidelines/restrictions, and retrieved Knowledge Hub citations where permitted. Generated results are validated for non-empty output and a 12,000-character editor limit, and remain drafts.
 
 Content items are stored as organization-scoped `content_item` resources. Their JSON details envelope records editable text, channel/type/language, campaign and media asset references, an optional planning date, approval linkage, and up to five prior text versions. Requesting review creates a request in the existing Human Approval system. A reviewer decision can be synchronized into the content record; even an approved item remains a draft until an authorized publishing integration executes it. A planning date records intent only and does not schedule external publication.
+
+## AI image generation
+
+The image engine uses the existing authenticated Marketing API and organization permission checks. Provider configuration exposes only provider IDs, whether a server-side credential is configured, and supported model capabilities. It never returns credentials to the browser.
+
+- `GET /api/v1/marketing/images/providers?organizationId=...` reports provider/model capabilities.
+- `POST /api/v1/marketing/images/jobs` accepts a validated prompt, provider/model, operation, reference images, dimensions, output format, and variation count; it returns a queued job.
+- `GET /api/v1/marketing/images/jobs/:jobId?organizationId=...` returns the organization-scoped job state.
+- `GET /api/v1/marketing/images/assets/:assetId?organizationId=...` returns a saved generated image only to an authorized organization member.
+- Generated media can be removed with the existing resource delete endpoint, which removes its stored image file too.
+
+OpenAI uses the Images API generation and edit endpoints. This adapter maps aspect ratio and resolution to supported dimensions and handles PNG, JPEG, and WebP. Gemini uses the Interactions API with image response formatting and reference-image inputs; it supports PNG and JPEG here. Since Gemini does not guarantee a requested number of images from one response, the adapter makes one provider request per requested variation. The adapters validate the returned bytes and MIME signature. A job becomes successful only after an actual provider image is stored.
+
+Provider docs: [OpenAI Image generation](https://developers.openai.com/api/docs/guides/image-generation) and [Gemini image generation](https://ai.google.dev/gemini-api/docs/image-generation).
+
+Set `OPENAI_API_KEY` and/or the existing `GEMINI_API_KEY` on the server. Provider requests time out after `IMAGE_PROVIDER_TIMEOUT_MS` (default 300 seconds). The client receives only capability/configuration status, never the key. Cost is recorded as unavailable when a provider response does not supply a reliable cost; token usage is retained when reported.
+
+Jobs are currently queued in-process with a concurrency limit, and job metadata is persisted to a local snapshot under `.data/`. A process restart marks unfinished work as failed rather than claiming it completed. Use a single application process for image workers until this queue is replaced with a durable shared worker/queue for multi-instance deployments. Generated binary assets are stored under `MARKETING_IMAGE_STORAGE_DIR` or `.data/marketing-images`; production deployments must configure a persistent, access-controlled volume and backups. Reference image uploads are limited to 7 MB total per request.
+
+Build/test note: provider calls require credentials for live integration checks. Unit tests cover request validation and declared provider capabilities; no live provider call is made by those tests.
