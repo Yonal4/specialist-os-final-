@@ -45,7 +45,8 @@ function getConfiguredApiKey(): string | null {
 
 function buildSystemInstruction(
   orgContext?: AiOrganizationContext | null,
-  userDisplayName?: string
+  userDisplayName?: string,
+  businessContext?: string
 ): string {
   const lines: string[] = [
     'You are the central AI assistant in Specialist OS, an AI-powered business operations platform.',
@@ -70,6 +71,10 @@ function buildSystemInstruction(
       orgContext.timezone ? `Timezone: ${orgContext.timezone}` : null,
     ].filter(Boolean);
     lines.push('', `Active Workspace Context: ${contextParts.join(' | ')}`);
+  }
+
+  if (businessContext?.trim()) {
+    lines.push('', '[Verified Marketing Brand and Business Context]', businessContext.trim());
   }
 
   if (userDisplayName) {
@@ -304,7 +309,8 @@ export class GeminiAiProvider implements AiProvider {
           config: {
             systemInstruction: buildSystemInstruction(
               input.organizationContext,
-              input.userDisplayName
+              input.userDisplayName,
+              input.businessContext
             ),
             abortSignal: signal,
           },
