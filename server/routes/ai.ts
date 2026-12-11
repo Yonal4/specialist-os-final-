@@ -27,6 +27,7 @@ import {
 } from '../services/conversationStore.ts';
 import { knowledgeStore } from '../services/knowledgeStore.ts';
 import { runOrchestrationTask } from '../services/orchestratorEngine.ts';
+import { getMarketingAiContext, isMarketingRelatedPrompt } from '../services/marketingService.ts';
 import { organizationStore } from '../services/organizationStore.ts';
 
 export const aiRouter = Router();
@@ -421,6 +422,9 @@ aiRouter.post(
     const startedAt = Date.now();
     let streamedText = '';
     let activeModel = provider.defaultModel;
+    const marketingBusinessContext = conversation.scope === 'organization' && isMarketingRelatedPrompt(userMessage.content)
+      ? getMarketingAiContext({organizationId:conversation.organizationId,userId})
+      : '';
     const knowledgeHits =
       conversation.scope === 'organization' && userMessage.content.trim()
         ? knowledgeStore.retrieveForAiContext({
@@ -442,6 +446,7 @@ aiRouter.post(
           userMessage: userMessage.content,
           attachments: preparedAttachments,
           knowledgeContext: knowledgeHits,
+          businessContext: marketingBusinessContext,
           organizationContext: orgContext,
           userDisplayName: req.authUser?.displayName,
           onStreamReset: ({ nextModel }) => {
@@ -628,6 +633,9 @@ aiRouter.post(
         ? `${targetUserMessage.content}\n\n[Note: User originally attached ${targetUserMessage.attachmentSummary}]`.trim()
         : targetUserMessage.content;
 
+    const marketingBusinessContext = conversation.scope === 'organization' && isMarketingRelatedPrompt(promptWithAttachmentContext)
+      ? getMarketingAiContext({organizationId:conversation.organizationId,userId})
+      : '';
     const knowledgeHits =
       conversation.scope === 'organization' && promptWithAttachmentContext.trim()
         ? knowledgeStore.retrieveForAiContext({
@@ -648,6 +656,7 @@ aiRouter.post(
           })),
           userMessage: promptWithAttachmentContext,
           knowledgeContext: knowledgeHits,
+          businessContext: marketingBusinessContext,
           organizationContext: orgContext,
           userDisplayName: req.authUser?.displayName,
           onStreamReset: ({ nextModel }) => {
