@@ -139,3 +139,52 @@ export function saveMarketingBrandProfile(params: {
   });
   return result;
 }
+
+
+export function isMarketingRelatedPrompt(prompt: string): boolean {
+  return /\b(marketing|brand|campaign|advertis(?:e|ement|ing)|product launch|product description|ad copy|social post|caption|content strategy|content calendar|target market|customer persona|competitor|pricing|social media|email campaign|newsletter|sales copy|brand voice|tagline|promotion|slogan)\b/i.test(prompt);
+}
+
+/**
+ * Supplies tenant-authorized brand and catalog context to marketing-related
+ * orchestrator runs. Knowledge Hub document citations remain handled by the
+ * existing retrieval path.
+ */
+export function getMarketingAiContext(params: { organizationId: string; userId: string }): string {
+  try {
+    requireMarketingPermission(params.organizationId, params.userId, 'marketing:view');
+  } catch (error) {
+    if (error instanceof ForbiddenError) return '';
+    throw error;
+  }
+
+  const brand = marketingStore.getBrand(params.organizationId);
+  const products = marketingStore.list({
+    organizationId: params.organizationId, kind: 'product_service', page: 1, pageSize: 30,
+  }).items;
+  const competitors = marketingStore.list({
+    organizationId: params.organizationId, kind: 'competitor', page: 1, pageSize: 20,
+  }).items;
+  const profileLines = brand ? [
+    'Verified organization Marketing profile:',
+    'Brand: ' + brand.brandName,
+    brand.industry ? 'Industry: ' + brand.industry : '',
+    brand.tagline ? 'Tagline: ' + brand.tagline : '',
+    brand.companyDescription ? 'Company information: ' + brand.companyDescription : '',
+    brand.audienceSummary ? 'Audience: ' + brand.audienceSummary : '',
+    brand.targetMarkets?.length ? 'Target markets: ' + brand.targetMarkets.join('; ') : '',
+    brand.customerProfiles?.length ? 'Customer profiles: ' + brand.customerProfiles.join('; ') : '',
+    brand.pricingInformation ? 'Pricing: ' + brand.pricingInformation : '',
+    brand.uniqueSellingPropositions?.length ? 'Unique selling propositions: ' + brand.uniqueSellingPropositions.join('; ') : '',
+    brand.voiceTraits?.length ? 'Brand voice: ' + brand.voiceTraits.join(', ') : '',
+    brand.brandGuidelines ? 'Brand guidelines: ' + brand.brandGuidelines : '',
+    brand.prohibitedClaims?.length ? 'Restrictions and prohibited claims: ' + brand.prohibitedClaims.join('; ') : '',
+    'Brand colors: ' + brand.primaryColor + ' and ' + brand.secondaryColor,
+  ].filter(Boolean).join('\n') : '';
+  const sections = [
+    profileLines,
+    products.length ? 'Verified products and services:\n' + products.map((item) => '- ' + item.name + ': ' + item.summary).join('\n') : '',
+    competitors.length ? 'Verified competitor notes:\n' + competitors.map((item) => '- ' + item.name + ': ' + item.summary).join('\n') : '',
+  ].filter(Boolean);
+  return sections.join('\n').slice(0, 8000);
+}
