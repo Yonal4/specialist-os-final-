@@ -20,6 +20,7 @@ export const marketingResourceCreateSchema = z.object({
   kind: marketingResourceKindSchema,
   name: z.string().trim().min(1).max(160),
   summary: z.string().trim().max(1000).default(''),
+  details: z.string().trim().max(20000).default(''),
   status: marketingResourceStatusSchema.default('draft'),
   tags: labelListSchema.default([]),
   referenceIds: z.array(tenantIdSchema).max(50).default([]),
@@ -29,6 +30,7 @@ export const marketingResourceUpdateSchema = z.object({
   organizationId: tenantIdSchema,
   name: z.string().trim().min(1).max(160).optional(),
   summary: z.string().trim().max(1000).optional(),
+  details: z.string().trim().max(20000).optional(),
   status: marketingResourceStatusSchema.optional(),
   tags: labelListSchema.optional(),
   referenceIds: z.array(tenantIdSchema).max(50).optional(),
@@ -93,7 +95,7 @@ export type MarketingBrandProfileInput = Omit<z.infer<typeof marketingBrandProfi
 
 export interface MarketingResourceRecord {
   id: string; organizationId: string; kind: MarketingResourceKind; name: string;
-  summary: string; status: MarketingResourceStatus; tags: string[]; referenceIds: string[];
+  summary: string; details?: string; status: MarketingResourceStatus; tags: string[]; referenceIds: string[];
   createdBy: string; updatedBy: string; createdAt: string; updatedAt: string;
 }
 export interface MarketingSettings {
