@@ -42,3 +42,12 @@ For organization-scoped marketing requests, the AI routes load the saved Marketi
 ## Strategy plans
 
 Marketing strategy goals and plans are stored as organization-scoped `goal` and `strategy` resources. The API supports an optional validated `details` field (up to 20,000 characters) for the editable plan; summary and status remain on the shared resource record. Strategy generation calls the existing organization AI conversation API in automatic mode, which routes Knowledge Hub requests through the existing orchestrator when the user and provider configuration permit it. No external market research or campaign execution is claimed. Conversion creates a draft campaign that references the approved strategy.
+
+
+## Campaign management (Step 06)
+
+Campaigns use the organization-scoped Marketing resource store with a structured `campaign` payload. The payload records objective, target audience, supported channel selections, integer minor-unit budget and currency, optional ISO 8601 start/end times, channel activities, and the linked Human Approval request. Each campaign stores a capped activity history.
+
+Campaign lifecycle mutations use `POST /api/v1/marketing/campaigns/:resourceId/transition`; the service validates allowed transitions and rejects status changes through generic resource updates. `POST /api/v1/marketing/campaigns/:resourceId/request-approval` creates a request in the existing Human Approval system and moves a planning campaign into pending approval. Transitioning to approved requires the linked approval record to have an approved decision and to reference the same campaign. Duplication resets status, schedule, approval linkage, and activity progress. Campaign creation, updates, transitions, approval requests, and deletion remain organization-authorized.
+
+Publishing and paid-media spend are intentionally not executed by this module. Provider execution and spend authorization require configured integrations and separate policy enforcement.

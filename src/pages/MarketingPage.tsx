@@ -175,8 +175,26 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
   const createResource=async(kindOverride?:MarketingResourceKind)=>{
     if(!activeOrganizationId||!newName.trim())return;
     const kind=kindOverride||(section==='brand'?brandItemKind:(RESOURCE_KIND[section]||'campaign'));
+    const channelOptions=['facebook','instagram','linkedin','tiktok','youtube','email','website_blog','google_ads'];
+    let campaignData:import('../types').MarketingCampaignRecord|undefined;
+    if(kind==='campaign'){
+      const rawChannels=window.prompt('Channels (comma separated: facebook, instagram, linkedin, tiktok, youtube, email, website_blog, google_ads)','website_blog');
+      if(rawChannels===null)return;
+      const channels=Array.from(new Set(rawChannels.split(',').map(x=>x.trim()).filter(x=>channelOptions.includes(x)))) as import('../types').MarketingCampaignChannel[];
+      if(!channels.length){setError('Select at least one supported campaign channel.');return;}
+      const audience=window.prompt('Target audience','')??'';
+      const budgetText=window.prompt('Campaign budget amount (0 if not set)','0');
+      if(budgetText===null||!Number.isFinite(Number(budgetText))||Number(budgetText)<0){setError('Enter a valid non-negative campaign budget.');return;}
+      const startText=window.prompt('Start date and time (optional, ISO 8601)','');
+      const endText=window.prompt('End date and time (optional, ISO 8601)','');
+      if((startText&&!Number.isFinite(Date.parse(startText)))||(endText&&!Number.isFinite(Date.parse(endText)))){setError('Enter valid ISO 8601 dates.');return;}
+      const startsAt=startText?new Date(startText).toISOString():undefined;
+      const endsAt=endText?new Date(endText).toISOString():undefined;
+      if(startsAt&&endsAt&&Date.parse(startsAt)>=Date.parse(endsAt)){setError('Campaign end must be after its start.');return;}
+      campaignData={objective:newSummary.trim(),targetAudience:audience,channels,budget:{currency:activeBundle?.profile.currency||'USD',amountMinor:Math.round(Number(budgetText)*100)},startsAt,endsAt,activities:channels.map(channel=>({channel,title:channel.replace('_',' ')+' activity',description:'',status:'planned'}))};
+    }
     setSaving(true);setError('');
-    try{await apiClient.marketing.createResource({organizationId:activeOrganizationId,kind,name:newName.trim(),summary:newSummary.trim(),status:'draft'});setNewName('');setNewSummary('');setCreateOpen(false);setRefreshToken(n=>n+1);setNotice('Marketing item created.');}
+    try{await apiClient.marketing.createResource({organizationId:activeOrganizationId,kind,name:newName.trim(),summary:newSummary.trim(),status:'draft',campaign:campaignData});setNewName('');setNewSummary('');setCreateOpen(false);setRefreshToken(n=>n+1);setNotice('Marketing item created.');}
     catch(err){if(activeOrgRef.current===activeOrganizationId)setError(ERROR_MESSAGE(err));}
     finally{if(activeOrgRef.current===activeOrganizationId)setSaving(false);}
   };
@@ -186,8 +204,17 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
     if(name===null||!name.trim())return;
     const summary=window.prompt('Update the description',item.summary);
     if(summary===null)return;
+    let campaignPatch:import('../types').MarketingCampaignRecord|undefined;
+    if(item.kind==='campaign'&&item.campaign){
+      const audience=window.prompt('Update target audience',item.campaign.targetAudience);if(audience===null)return;
+      const channelText=window.prompt('Update channels (comma separated)',item.campaign.channels.join(','));if(channelText===null)return;
+      const channels=Array.from(new Set(channelText.split(',').map(x=>x.trim()).filter(x=>['facebook','instagram','linkedin','tiktok','youtube','email','website_blog','google_ads'].includes(x)))) as import('../types').MarketingCampaignChannel[];
+      if(!channels.length){setError('Select at least one supported campaign channel.');return;}
+      const amount=window.prompt('Update budget amount',String(item.campaign.budget.amountMinor/100));if(amount===null||!Number.isFinite(Number(amount))||Number(amount)<0){setError('Enter a valid non-negative budget.');return;}
+      campaignPatch={...item.campaign,objective:summary.trim(),targetAudience:audience,channels,budget:{...item.campaign.budget,amountMinor:Math.round(Number(amount)*100)},activities:channels.map(channel=>item.campaign!.activities.find(a=>a.channel===channel)||{channel,title:channel.replace('_',' ')+' activity',description:'',status:'planned'})};
+    }
     setSaving(true);setError('');
-    try{const result=await apiClient.marketing.updateResource(item.id,{organizationId:activeOrganizationId,name:name.trim(),summary:summary.trim()});setResources(current=>current.map(row=>row.id===item.id?result.data:row));setNotice('Marketing record updated.');}
+    try{const result=await apiClient.marketing.updateResource(item.id,{organizationId:activeOrganizationId,name:name.trim(),summary:summary.trim(),campaign:campaignPatch});setResources(current=>current.map(row=>row.id===item.id?result.data:row));setNotice('Marketing record updated.');}
     catch(err){setError(ERROR_MESSAGE(err));}
     finally{setSaving(false);}
   };
@@ -357,6 +384,10 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
     }catch(err){if(activeOrgRef.current===activeOrganizationId)setError(ERROR_MESSAGE(err));}
     finally{if(activeOrgRef.current===activeOrganizationId)setSaving(false);}
   };
+  const syncCampaignApproval=async(item:MarketingResourceRecord)=>{if(!activeOrganizationId||!item.campaign?.approvalId)return;try{const detail=await apiClient.approvals.getDetail(activeOrganizationId,item.campaign.approvalId);if(detail.approval.status!=='approved'){setNotice('Approval is still '+detail.approval.status.replace('_',' ')+'.');return;}await moveCampaign(item,'approved');}catch(err){setError(ERROR_MESSAGE(err));}};
+  const duplicateCampaign=async(item:MarketingResourceRecord)=>{if(!activeOrganizationId)return;try{const r=await apiClient.marketing.duplicateCampaign(activeOrganizationId,item.id);setResources(v=>[r.data,...v]);setNotice('Campaign duplicated as a draft.');}catch(err){setError(ERROR_MESSAGE(err));}};
+  const requestCampaignApproval=async(item:MarketingResourceRecord)=>{if(!activeOrganizationId)return;try{const r=await apiClient.marketing.requestCampaignApproval(activeOrganizationId,item.id);setResources(v=>v.map(x=>x.id===item.id?r.data.campaign:x));setNotice('Approval request submitted to Approval Center.');}catch(err){setError(ERROR_MESSAGE(err));}};
+  const moveCampaign=async(item:MarketingResourceRecord,toStatus:string)=>{if(!activeOrganizationId)return;try{const r=await apiClient.marketing.transitionCampaign(activeOrganizationId,item.id,toStatus);setResources(v=>v.map(x=>x.id===r.data.id?r.data:x));setNotice('Campaign status updated.');}catch(err){setError(ERROR_MESSAGE(err));}};
   const loadStrategy=(item:MarketingResourceRecord)=>{
     setSelectedStrategyId(item.id);setStrategyName(item.name);setStrategyGoal(item.summary);setStrategyDraft(item.details||'');
     const goal=goalRecords.find(record=>item.referenceIds.includes(record.id));
@@ -376,7 +407,7 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
     const route=nonMarketingRoute[section];
     return <GlassCard className="sos-mkt-panel"><div className="sos-mkt-notice">{UNAVAILABLE[section]||'This channel is prepared in the Marketing catalog, but provider execution is not configured yet.'}</div>{route&&<Button variant="outline" onClick={()=>onNavigate(route)}>Open {route==='ai-workspace'?'AI Workspace':route==='analytics'?'Analytics':route==='workflows'?'Workflows':'Integrations'} <ArrowRight size={15}/></Button>}</GlassCard>;
   };
-  const renderItems=(items:MarketingResourceRecord[])=><div className="sos-mkt-list">{items.map(item=><div className="sos-mkt-row" key={item.id}><div><div className="sos-mkt-row-title">{item.name}</div><div className="sos-mkt-row-sub">{item.summary||'No description added.'}{item.tags.length>0?' · '+item.tags.join(', '):''}</div><div className="sos-mkt-row-sub">Updated {new Date(item.updatedAt).toLocaleDateString()}</div></div><div className="sos-mkt-row-actions"><StatusTag status={item.status==='active'?'ok':item.status==='draft'?'wa':item.status==='paused'?'wa':'off'} label={item.status}/><Button size="sm" variant="outline" disabled={saving} onClick={()=>void editResource(item)}>Edit</Button><Button size="sm" variant="outline" disabled={saving} onClick={()=>void removeResource(item)} aria-label={'Delete '+item.name}><Trash2 size={14}/></Button></div></div>)}</div>;
+  const renderItems=(items:MarketingResourceRecord[])=><div className="sos-mkt-list">{items.map(item=><div className="sos-mkt-row" key={item.id}><div><div className="sos-mkt-row-title">{item.name}</div><div className="sos-mkt-row-sub">{item.summary||'No description added.'}{item.tags.length>0?' · '+item.tags.join(', '):''}</div><div className="sos-mkt-row-sub">Updated {new Date(item.updatedAt).toLocaleDateString()}</div></div><div className="sos-mkt-row-actions"><StatusTag status={item.status==='active'?'ok':item.status==='draft'?'wa':item.status==='paused'?'wa':'off'} label={item.status}/>{item.kind==='campaign'&&<Button size="sm" variant="outline" disabled={saving||!canManageMarketing} onClick={()=>void duplicateCampaign(item)}>Duplicate</Button>}{item.kind==='campaign'&&item.status==='draft'&&<Button size="sm" variant="outline" disabled={saving||!canManageMarketing} onClick={()=>void moveCampaign(item,'planning')}>Plan</Button>}{item.kind==='campaign'&&item.status==='pending_approval'&&item.campaign?.approvalId&&<Button size="sm" variant="outline" disabled={saving||!canManageMarketing} onClick={()=>void syncCampaignApproval(item)}>Sync approval</Button>}{item.kind==='campaign'&&item.status==='planning'&&<Button size="sm" variant="outline" disabled={saving||!canManageMarketing} onClick={()=>void requestCampaignApproval(item)}>Request approval</Button>}<Button size="sm" variant="outline" disabled={saving} onClick={()=>void editResource(item)}>Edit</Button><Button size="sm" variant="outline" disabled={saving} onClick={()=>void removeResource(item)} aria-label={'Delete '+item.name}><Trash2 size={14}/></Button></div></div>)}</div>;
   const renderCreate=()=>createOpen&&<GlassCard className="sos-mkt-panel"><h2 className="sos-h2">Create {sectionLabel.replace(/s$/,'')}</h2><div className="sos-mkt-form"><label>Name<input value={newName} maxLength={160} onChange={e=>setNewName(e.target.value)} /></label><label className="wide">Summary<textarea value={newSummary} maxLength={1000} rows={3} onChange={e=>setNewSummary(e.target.value)} /></label></div><div className="sos-mkt-inline-actions"><Button loading={saving} disabled={!newName.trim()} onClick={()=>void createResource()}>Create draft</Button><Button variant="outline" onClick={()=>setCreateOpen(false)}>Cancel</Button></div></GlassCard>;
 
   const renderOverview=()=> <div className="sos-mkt-root">
@@ -475,7 +506,7 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
   else if(section==='settings')body=renderSettings();
   else if(['media-studio','youtube','workflows','analytics','manager','integrations'].includes(section))body=section==='integrations'?<GlassCard className="sos-mkt-panel"><p className="sub">Manage provider connections using the existing organization integration system.</p><Button onClick={()=>onNavigate('integrations')}>Open Integrations</Button></GlassCard>:renderUnavailable();
   else body=<div className="sos-mkt-root">
-    <div className="sos-mkt-filterbar"><label>Search<input type="search" placeholder="Search name, summary, tags" value={query} onChange={e=>setQuery(e.target.value)}/></label><label>Status<select value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="">All statuses</option>{['draft','active','paused','archived','completed'].map(s=><option key={s}>{s}</option>)}</select></label><Button size="sm" variant="outline" onClick={()=>setRefreshToken(n=>n+1)}><RefreshCw size={14}/> Refresh</Button><Button size="sm" onClick={()=>setCreateOpen(true)}><Plus size={14}/> New {sectionLabel.replace(/s$/,'')}</Button></div>
+    <div className="sos-mkt-filterbar"><label>Search<input type="search" placeholder="Search name, summary, tags" value={query} onChange={e=>setQuery(e.target.value)}/></label><label>Status<select value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="">All statuses</option>{['draft','planning','pending_approval','approved','scheduled','active','paused','completed','cancelled','failed','archived'].map(s=><option key={s}>{s}</option>)}</select></label><Button size="sm" variant="outline" onClick={()=>setRefreshToken(n=>n+1)}><RefreshCw size={14}/> Refresh</Button><Button size="sm" onClick={()=>setCreateOpen(true)}><Plus size={14}/> New {sectionLabel.replace(/s$/,'')}</Button></div>
     {renderCreate()}
     {loading?<GlassCard className="sos-mkt-panel"><p className="sub">Loading organization Marketing records…</p></GlassCard>:visible.length?renderItems(visible):<EmptyState icon={<Megaphone size={20}/>} title={'No '+sectionLabel.toLowerCase()+' yet'} description="Create a real organization Marketing record to get started." actionLabel="Create first item" onAction={()=>setCreateOpen(true)}/>}
   </div>;

@@ -108,6 +108,8 @@ export class MarketingStore {
       status: input.status,
       tags: input.tags,
       referenceIds: input.referenceIds,
+      campaign: input.campaign,
+      history: input.kind === 'campaign' ? [{ id:'evt_'+generateSecureToken(8), action:'created', actorUserId:input.actorUserId, createdAt:now }] : undefined,
       createdBy: input.actorUserId,
       updatedBy: input.actorUserId,
       createdAt: now,
@@ -121,10 +123,14 @@ export class MarketingStore {
     orgId: string,
     id: string,
     actorUserId: string,
-    patch: Partial<Pick<MarketingResourceRecord, 'name' | 'summary' | 'details' | 'status' | 'tags' | 'referenceIds'>>
+    patch: Partial<Pick<MarketingResourceRecord, 'name' | 'summary' | 'details' | 'status' | 'tags' | 'referenceIds' | 'campaign' | 'history'>>
   ): MarketingResourceRecord {
     const current = this.get(orgId, id);
-    const next = { ...current, ...patch, updatedBy: actorUserId, updatedAt: new Date().toISOString() };
+    const now = new Date().toISOString();
+    const history = current.kind === 'campaign' && Object.keys(patch).some(key=>key!=='history')
+      ? [...(current.history || []), { id:'evt_'+generateSecureToken(8), action:'updated', actorUserId, createdAt:now }].slice(-100)
+      : current.history;
+    const next = { ...current, ...patch, history, updatedBy: actorUserId, updatedAt: now };
     this.commitMutation(this.resources, this.recordKey(orgId, id), next);
     return next;
   }

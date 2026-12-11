@@ -2334,6 +2334,9 @@ export type MarketingResourceKind =
   | 'media_asset' | 'social_account' | 'email_campaign' | 'contact'
   | 'audience_segment' | 'lead' | 'analytics';
 export type MarketingResourceStatus = 'draft' | 'active' | 'paused' | 'archived' | 'completed';
+export type MarketingCampaignChannel = 'facebook'|'instagram'|'linkedin'|'tiktok'|'youtube'|'email'|'website_blog'|'google_ads';
+export interface MarketingCampaignRecord { objective:string; targetAudience:string; channels:MarketingCampaignChannel[]; budget:{currency:string;amountMinor:number}; startsAt?:string; endsAt?:string; approvalId?:string; workflowId?:string; activities:{id?:string;channel:MarketingCampaignChannel;title:string;description:string;status:'planned'|'in_progress'|'completed'|'cancelled'}[]; }
+export interface MarketingCampaignHistoryRecord {id:string;action:string;actorUserId:string;note?:string;createdAt:string}
 export interface MarketingResourceRecord {
   id: string;
   organizationId: string;
@@ -2346,6 +2349,8 @@ export interface MarketingResourceRecord {
   referenceIds: string[];
   createdAt: string;
   updatedAt: string;
+  campaign?: MarketingCampaignRecord;
+  history?: MarketingCampaignHistoryRecord[];
 }
 export interface MarketingSettingsRecord {
   organizationId: string;

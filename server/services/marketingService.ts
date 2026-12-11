@@ -1,4 +1,5 @@
 import { analyticsStore } from './analyticsStore.ts';
+import { createApprovalRequestService, getApprovalDetailService } from './approvalService.ts';
 import { ForbiddenError } from '../lib/errors.ts';
 import { assertValidTenantId, type OrganizationRole } from '../lib/tenant.ts';
 import type {
@@ -70,9 +71,13 @@ export function updateMarketingResource(params: {
   organizationId: string;
   userId: string;
   id: string;
-  patch: Partial<Pick<MarketingResourceRecord, 'name' | 'summary' | 'details' | 'status' | 'tags' | 'referenceIds'>>;
+  patch: Partial<Pick<MarketingResourceRecord, 'name' | 'summary' | 'details' | 'status' | 'tags' | 'referenceIds' | 'campaign'>>;
 }) {
   const access = requireMarketingPermission(params.organizationId, params.userId, 'marketing:manage');
+  const current = marketingStore.get(params.organizationId, params.id);
+  if (current.kind === 'campaign' && params.patch.status && params.patch.status !== current.status) {
+    throw new ForbiddenError('Campaign lifecycle changes must use the guarded campaign transition endpoint.');
+  }
   const updated = marketingStore.update(params.organizationId, params.id, params.userId, params.patch);
   auditChange({
     organizationId: params.organizationId, userId: params.userId, role: access.role,
@@ -81,6 +86,31 @@ export function updateMarketingResource(params: {
     metadata: { resourceKind: updated.kind },
   });
   return updated;
+}
+const CAMPAIGN_TRANSITIONS: Record<string,string[]> = {
+  draft:['planning','cancelled'], planning:['draft','pending_approval','cancelled'],
+  pending_approval:['approved','planning','cancelled'], approved:['planning','scheduled','cancelled'],
+  scheduled:['active','paused','cancelled','failed'], active:['paused','completed','failed'],
+  paused:['active','cancelled'], completed:[], cancelled:[], failed:[],
+};
+export function transitionMarketingCampaign(params:{organizationId:string;userId:string;id:string;toStatus:string;note?:string}) {
+  const access=requireMarketingPermission(params.organizationId,params.userId,'marketing:manage');
+  const current=marketingStore.get(params.organizationId,params.id);
+  if(current.kind!=='campaign') throw new ForbiddenError('Only campaigns have lifecycle transitions.');
+  if(!CAMPAIGN_TRANSITIONS[current.status]?.includes(params.toStatus)) throw new ForbiddenError('Invalid campaign lifecycle transition.');
+  if(params.toStatus==='approved'){const approvalId=current.campaign?.approvalId;if(!approvalId)throw new ForbiddenError('An approved Human Approval record is required before this campaign can be approved.');const approval=getApprovalDetailService({organizationId:params.organizationId,approvalId,userId:params.userId}).approval;if(approval.status!=='approved'||approval.sourceExecutionId!==current.id)throw new ForbiddenError('The linked campaign approval has not been approved.');}
+  const updated=marketingStore.update(params.organizationId,params.id,params.userId,{status:params.toStatus as MarketingResourceRecord['status']});
+  auditChange({organizationId:params.organizationId,userId:params.userId,role:access.role,eventType:'marketing_campaign_transition',targetId:current.id,summary:'Changed campaign status from '+current.status+' to '+params.toStatus});
+  return updated;
+}
+export function requestMarketingCampaignApproval(params:{organizationId:string;userId:string;userEmail:string;id:string}) { const access=requireMarketingPermission(params.organizationId,params.userId,'marketing:manage'); const current=marketingStore.get(params.organizationId,params.id); if(current.kind!=='campaign'||current.status!=='planning')throw new ForbiddenError('Move the campaign to planning before requesting approval.'); const approval=createApprovalRequestService({organizationId:params.organizationId,userId:params.userId,userEmail:params.userEmail,sourceType:'manual',sourceExecutionId:current.id,title:'Approve campaign: '+current.name,actionSummary:'Review the planned campaign, budget and channel activities. This approval does not execute publishing or ad spend.',riskLevel:'medium',requiredReviewerRole:'admin',originalPreview:JSON.stringify(current.campaign||{}),proposedPreview:JSON.stringify(current.campaign||{})}); const updated=marketingStore.update(params.organizationId,current.id,params.userId,{status:'pending_approval',campaign:{...current.campaign!,approvalId:approval.approval.id}}); auditChange({organizationId:params.organizationId,userId:params.userId,role:access.role,eventType:'marketing_campaign_approval_requested',targetId:current.id,summary:'Requested human approval for campaign '+current.name}); return {campaign:updated,approval:approval.approval}; }
+export function duplicateMarketingCampaign(params:{organizationId:string;userId:string;id:string}) {
+  const access=requireMarketingPermission(params.organizationId,params.userId,'marketing:manage');
+  const source=marketingStore.get(params.organizationId,params.id);
+  if(source.kind!=='campaign') throw new ForbiddenError('Only campaigns can be duplicated.');
+  const copy=marketingStore.create({organizationId:params.organizationId,kind:'campaign',name:source.name+' (Copy)',summary:source.summary,details:source.details||'',status:'draft',tags:source.tags,referenceIds:source.referenceIds,campaign:source.campaign?{...source.campaign,startsAt:undefined,endsAt:undefined,approvalId:undefined,activities:source.campaign.activities.map(a=>({...a,id:undefined,status:'planned'}))}:undefined,actorUserId:params.userId});
+  auditChange({organizationId:params.organizationId,userId:params.userId,role:access.role,eventType:'marketing_campaign_duplicated',targetId:copy.id,summary:'Duplicated campaign '+source.name});
+  return copy;
 }
 export function deleteMarketingResource(params: { organizationId: string; userId: string; id: string }) {
   const access = requireMarketingPermission(params.organizationId, params.userId, 'marketing:manage');

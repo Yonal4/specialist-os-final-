@@ -2380,10 +2380,15 @@ export const apiClient = {
       qs.set('pageSize', String(params.pageSize || 100));
       return apiRequest<{ data: MarketingResourceRecord[]; pagination: { total: number; page: number; pageSize: number; totalPages: number } }>(`/api/v1/marketing/resources?${qs.toString()}`, { method: 'GET' });
     },
-    createResource: (payload: { organizationId: string; kind: MarketingResourceKind; name: string; summary?: string; details?: string; status?: MarketingResourceStatus; tags?: string[]; referenceIds?: string[] }) =>
+    createResource: (payload: { organizationId: string; kind: MarketingResourceKind; name: string; summary?: string; details?: string; status?: MarketingResourceStatus; tags?: string[]; referenceIds?: string[]; campaign?: import('../types').MarketingCampaignRecord }) =>
       apiRequest<{ data: MarketingResourceRecord }>('/api/v1/marketing/resources', { method: 'POST', body: JSON.stringify(payload) }),
-    updateResource: (resourceId: string, payload: { organizationId: string; name?: string; summary?: string; details?: string; status?: MarketingResourceStatus; tags?: string[]; referenceIds?: string[] }) =>
+    updateResource: (resourceId: string, payload: { organizationId: string; name?: string; summary?: string; details?: string; status?: MarketingResourceStatus; tags?: string[]; referenceIds?: string[]; campaign?: import('../types').MarketingCampaignRecord }) =>
       apiRequest<{ data: MarketingResourceRecord }>(`/api/v1/marketing/resources/${encodeURIComponent(resourceId)}`, { method: 'PATCH', body: JSON.stringify(payload) }),
+    requestCampaignApproval: (organizationId:string,resourceId:string) => apiRequest<{data:{campaign:MarketingResourceRecord;approval:ApprovalRequestRecord}}>('/api/v1/marketing/campaigns/'+encodeURIComponent(resourceId)+'/request-approval',{method:'POST',body:JSON.stringify({organizationId})}),
+    transitionCampaign: (organizationId:string,resourceId:string,toStatus:string,note?:string) =>
+      apiRequest<{data:MarketingResourceRecord}>('/api/v1/marketing/campaigns/'+encodeURIComponent(resourceId)+'/transition',{method:'POST',body:JSON.stringify({organizationId,toStatus,note})}),
+    duplicateCampaign: (organizationId:string,resourceId:string) =>
+      apiRequest<{data:MarketingResourceRecord}>('/api/v1/marketing/campaigns/'+encodeURIComponent(resourceId)+'/duplicate',{method:'POST',body:JSON.stringify({organizationId})}),
     deleteResource: (organizationId: string, resourceId: string) =>
       apiRequest<void>(`/api/v1/marketing/resources/${encodeURIComponent(resourceId)}?organizationId=${encodeURIComponent(organizationId)}`, { method: 'DELETE' }),
     getSettings: (organizationId: string) =>

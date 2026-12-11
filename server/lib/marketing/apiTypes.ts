@@ -8,12 +8,23 @@ export const MARKETING_RESOURCE_KINDS = [
 export const marketingResourceKindSchema = z.enum(MARKETING_RESOURCE_KINDS);
 export type MarketingResourceKind = (typeof MARKETING_RESOURCE_KINDS)[number];
 
-export const MARKETING_RESOURCE_STATUSES = ['draft', 'active', 'paused', 'archived', 'completed'] as const;
+export const MARKETING_RESOURCE_STATUSES = ['draft', 'planning', 'pending_approval', 'approved', 'scheduled', 'active', 'paused', 'completed', 'cancelled', 'failed', 'archived'] as const;
 export const marketingResourceStatusSchema = z.enum(MARKETING_RESOURCE_STATUSES);
 export type MarketingResourceStatus = (typeof MARKETING_RESOURCE_STATUSES)[number];
 
 const tenantIdSchema = z.string().trim().min(1).max(128).regex(/^[a-zA-Z0-9_-]+$/);
 const labelListSchema = z.array(z.string().trim().min(1).max(100)).max(20);
+export const MARKETING_CAMPAIGN_CHANNELS = ['facebook','instagram','linkedin','tiktok','youtube','email','website_blog','google_ads'] as const;
+export const marketingCampaignSchema = z.object({
+  objective: z.string().trim().max(1000).default(''), targetAudience: z.string().trim().max(1000).default(''),
+  channels: z.array(z.enum(MARKETING_CAMPAIGN_CHANNELS)).min(1).max(8).default([]),
+  budget: z.object({ currency: z.string().trim().length(3).transform(v=>v.toUpperCase()), amountMinor: z.number().int().min(0).max(100_000_000_000) }).strict(),
+  startsAt: z.string().datetime().optional(), endsAt: z.string().datetime().optional(),
+  approvalId: z.string().trim().max(128).optional(), workflowId: z.string().trim().max(128).optional(),
+  activities: z.array(z.object({ id:z.string().trim().max(128).optional(), channel:z.enum(MARKETING_CAMPAIGN_CHANNELS), title:z.string().trim().min(1).max(160), description:z.string().trim().max(1000).default(''), status:z.enum(['planned','in_progress','completed','cancelled']).default('planned') }).strict()).max(50).default([]),
+}).strict().refine(v=>!v.startsAt||!v.endsAt||Date.parse(v.startsAt)<Date.parse(v.endsAt),{message:'Campaign end must be after its start.',path:['endsAt']});
+export type MarketingCampaign = z.infer<typeof marketingCampaignSchema>;
+export interface MarketingCampaignHistory { id:string; action:string; actorUserId:string; note?:string; createdAt:string; }
 
 export const marketingResourceCreateSchema = z.object({
   organizationId: tenantIdSchema,
@@ -24,6 +35,7 @@ export const marketingResourceCreateSchema = z.object({
   status: marketingResourceStatusSchema.default('draft'),
   tags: labelListSchema.default([]),
   referenceIds: z.array(tenantIdSchema).max(50).default([]),
+  campaign: marketingCampaignSchema.optional(),
 }).strict();
 
 export const marketingResourceUpdateSchema = z.object({
@@ -34,6 +46,7 @@ export const marketingResourceUpdateSchema = z.object({
   status: marketingResourceStatusSchema.optional(),
   tags: labelListSchema.optional(),
   referenceIds: z.array(tenantIdSchema).max(50).optional(),
+  campaign: marketingCampaignSchema.optional(),
 }).strict().refine((value) => Object.keys(value).some((key) => key !== 'organizationId'), 'At least one resource field must be updated.');
 
 export const marketingListQuerySchema = z.object({
@@ -97,6 +110,7 @@ export interface MarketingResourceRecord {
   id: string; organizationId: string; kind: MarketingResourceKind; name: string;
   summary: string; details?: string; status: MarketingResourceStatus; tags: string[]; referenceIds: string[];
   createdBy: string; updatedBy: string; createdAt: string; updatedAt: string;
+  campaign?: MarketingCampaign; history?: MarketingCampaignHistory[];
 }
 export interface MarketingSettings {
   organizationId: string; enabled: boolean; defaultMode: 'assistant' | 'autonomous';

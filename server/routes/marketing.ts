@@ -24,6 +24,9 @@ import {
   saveMarketingBrandProfile,
   saveMarketingSettings,
   updateMarketingResource,
+  transitionMarketingCampaign,
+  duplicateMarketingCampaign,
+  requestMarketingCampaignApproval,
 } from '../services/marketingService.ts';
 
 export const marketingRouter = Router();
@@ -88,6 +91,19 @@ marketingRouter.patch(
     res.status(200).json({ data: result });
   }
 );
+
+marketingRouter.post('/v1/marketing/campaigns/:resourceId/transition', writeLimiter, (req: AuthRequest, res: Response) => {
+  const orgId=organizationId(req.body?.organizationId);
+  if(typeof req.body?.toStatus!=='string') throw new ValidationError('A target campaign status is required.');
+  const result=transitionMarketingCampaign({organizationId:orgId,userId:req.authUser!.uid,id:resourceId(req.params.resourceId),toStatus:req.body.toStatus,note:typeof req.body.note==='string'?req.body.note.slice(0,500):undefined});
+  res.status(200).json({data:result});
+});
+marketingRouter.post('/v1/marketing/campaigns/:resourceId/request-approval', writeLimiter, (req: AuthRequest, res: Response) => { const orgId=organizationId(req.body?.organizationId); const result=requestMarketingCampaignApproval({organizationId:orgId,userId:req.authUser!.uid,userEmail:req.authUser!.email,id:resourceId(req.params.resourceId)}); res.status(201).json({data:result}); });
+marketingRouter.post('/v1/marketing/campaigns/:resourceId/duplicate', writeLimiter, (req: AuthRequest, res: Response) => {
+  const orgId=organizationId(req.body?.organizationId);
+  const result=duplicateMarketingCampaign({organizationId:orgId,userId:req.authUser!.uid,id:resourceId(req.params.resourceId)});
+  res.status(201).json({data:result});
+});
 
 marketingRouter.delete('/v1/marketing/resources/:resourceId', writeLimiter, (req: AuthRequest, res: Response) => {
   deleteMarketingResource({
