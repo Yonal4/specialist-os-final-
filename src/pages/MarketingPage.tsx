@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { readFileAsBase64 } from '../lib/files';
 import type { ReactNode } from 'react';
-import { ArrowRight, BarChart3, CalendarDays, Megaphone, Plus, RefreshCw, Sparkles, Trash2 } from 'lucide-react';
+import { ArrowRight, BarChart3, Megaphone, Plus, RefreshCw, Sparkles, Trash2 } from 'lucide-react';
 import { Button, EmptyState, GlassCard, PageHeader, StatusTag } from '../components/ui';
 import { useWorkspace } from '../contexts/WorkspaceContext';
 import { ApiClientError, apiClient } from '../lib/api';
-import type { MarketingBrandProfileRecord, MarketingResourceKind, MarketingResourceRecord, MarketingResourceStatus, MarketingSettingsRecord, RouteId } from '../types';
+import type { KnowledgeCitation, KnowledgeCollectionRecord, KnowledgeSourceRecord, MarketingBrandProfileRecord, MarketingResourceKind, MarketingResourceRecord, MarketingSettingsRecord, RouteId } from '../types';
 
-type Section = 'overview' | 'strategy' | 'campaigns' | 'content' | 'media-studio' | 'library' | 'social' | 'youtube' | 'email' | 'leads' | 'workflows' | 'analytics' | 'manager' | 'integrations' | 'settings';
-const SECTIONS: { id: Section; label: string }[] = [{"id":"overview","label":"Overview"},{"id":"strategy","label":"Marketing Strategy"},{"id":"campaigns","label":"Campaigns"},{"id":"content","label":"Content Studio"},{"id":"media-studio","label":"AI Media Studio"},{"id":"library","label":"Media Library"},{"id":"social","label":"Social Media"},{"id":"youtube","label":"YouTube"},{"id":"email","label":"Email Marketing"},{"id":"leads","label":"Leads & Audiences"},{"id":"workflows","label":"Automation Workflows"},{"id":"analytics","label":"Analytics & Reports"},{"id":"manager","label":"AI Marketing Manager"},{"id":"integrations","label":"Integrations"},{"id":"settings","label":"Settings"}];
+type Section = 'overview' | 'strategy' | 'campaigns' | 'content' | 'media-studio' | 'library' | 'social' | 'youtube' | 'email' | 'leads' | 'workflows' | 'analytics' | 'manager' | 'integrations' | 'settings' | 'brand';
+const SECTIONS: { id: Section; label: string }[] = [{"id":"overview","label":"Overview"},{"id":"strategy","label":"Marketing Strategy"},{"id":"campaigns","label":"Campaigns"},{"id":"content","label":"Content Studio"},{"id":"media-studio","label":"AI Media Studio"},{"id":"library","label":"Media Library"},{"id":"social","label":"Social Media"},{"id":"youtube","label":"YouTube"},{"id":"email","label":"Email Marketing"},{"id":"leads","label":"Leads & Audiences"},{"id":"workflows","label":"Automation Workflows"},{"id":"analytics","label":"Analytics & Reports"},{"id":"manager","label":"AI Marketing Manager"},{"id":"integrations","label":"Integrations"},{"id":"settings","label":"Settings"},{"id":"brand","label":"Brand & Knowledge"}];
 const RESOURCE_KIND: Partial<Record<Section, MarketingResourceKind>> = {
   strategy:'strategy', campaigns:'campaign', content:'content_item', library:'media_asset',
   social:'social_account', email:'email_campaign', leads:'lead',
@@ -27,12 +28,16 @@ const DEFAULT_SETTINGS = (organizationId:string): MarketingSettingsRecord => ({
 const DEFAULT_BRAND = (organizationId:string, brandName=''): MarketingBrandProfileRecord => ({
   organizationId,brandName,tagline:'',websiteUrl:'',industry:'',audienceSummary:'',
   voiceTraits:[],prohibitedClaims:[],primaryColor:'#7047F5',secondaryColor:'#FFFFFF',
+  companyDescription:'',targetMarkets:[],customerProfiles:[],pricingInformation:'',
+  uniqueSellingPropositions:[],brandGuidelines:'',brandImageAssetIds:[],
   logoAssetId:'',createdAt:'',updatedAt:''
 });
 const ERROR_MESSAGE = (error:unknown) => error instanceof ApiClientError ? error.message : error instanceof Error ? error.message : 'Unable to load Marketing data.';
 
 export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
-  const {activeOrganizationId,activeBundle}=useWorkspace();
+  const {activeOrganizationId,activeBundle,hasPermission}=useWorkspace();
+  const canManageKnowledge=hasPermission('knowledge:manage');
+  const canViewKnowledge=hasPermission('knowledge:view');
   const [section,setSection]=useState<Section>('overview');
   const [resources,setResources]=useState<MarketingResourceRecord[]>([]);
   const [loading,setLoading]=useState(false);
@@ -51,10 +56,28 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
   const [refreshToken,setRefreshToken]=useState(0);
   const [settings,setSettings]=useState<MarketingSettingsRecord|null>(null);
   const [brand,setBrand]=useState<MarketingBrandProfileRecord|null>(null);
+  const [brandCollection,setBrandCollection]=useState<KnowledgeCollectionRecord|null>(null);
+  const [brandSources,setBrandSources]=useState<KnowledgeSourceRecord[]>([]);
+  const [knowledgeQuery,setKnowledgeQuery]=useState('');
+  const [knowledgeHits,setKnowledgeHits]=useState<KnowledgeCitation[]>([]);
+  const [brandAssetFile,setBrandAssetFile]=useState<File|null>(null);
+  const [brandItemKind,setBrandItemKind]=useState<MarketingResourceKind>('product_service');
 
   const load = useCallback(async()=>{
     if(!activeOrganizationId){setResources([]);return;}
     const kind=RESOURCE_KIND[section];
+    if(section==='brand'){
+      setLoading(true);setError('');
+      try {
+        const [products,competitors]=await Promise.all([
+          apiClient.marketing.resources({organizationId:activeOrganizationId,kind:'product_service',pageSize:100}),
+          apiClient.marketing.resources({organizationId:activeOrganizationId,kind:'competitor',pageSize:100})
+        ]);
+        setResources([...products.data,...competitors.data]);
+      } catch(err) { setError(ERROR_MESSAGE(err)); }
+      finally { setLoading(false); }
+      return;
+    }
     if(!kind && section!=='overview' && section!=='leads'){setResources([]);return;}
     setLoading(true);setError('');setNotice('');
     try {
@@ -71,15 +94,29 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
 
   useEffect(()=>{void load();},[load]);
   useEffect(()=>{
-    if(section!=='settings'||!activeOrganizationId)return;
+    if(!['settings','brand'].includes(section)||!activeOrganizationId)return;
     let live=true;
     setLoading(true);setError('');
-    Promise.all([apiClient.marketing.getSettings(activeOrganizationId),apiClient.marketing.getBrandProfile(activeOrganizationId)])
-      .then(([s,b])=>{if(live){setSettings(s.data||DEFAULT_SETTINGS(activeOrganizationId));setBrand(b.data||DEFAULT_BRAND(activeOrganizationId,activeBundle?.organization.name||''));}})
+    Promise.all([
+      apiClient.marketing.getSettings(activeOrganizationId),
+      apiClient.marketing.getBrandProfile(activeOrganizationId),
+      canViewKnowledge ? apiClient.knowledge.listCollections(activeOrganizationId) : Promise.resolve({organizationId:activeOrganizationId,collections:[]}),
+    ])
+      .then(async([s,b,k])=>{
+        if(!live)return;
+        const profile=b.data ? {...DEFAULT_BRAND(activeOrganizationId,activeBundle?.organization.name||''),...b.data} : DEFAULT_BRAND(activeOrganizationId,activeBundle?.organization.name||'');
+        setSettings(s.data||DEFAULT_SETTINGS(activeOrganizationId));setBrand(profile);
+        const collection=k.collections.find(item=>item.name==='Marketing Reference')||null;
+        setBrandCollection(collection);
+        if(collection&&canViewKnowledge){
+          const sourceData=await apiClient.knowledge.listSources({organizationId:activeOrganizationId,collectionId:collection.id});
+          if(live)setBrandSources(sourceData.sources);
+        } else {setBrandSources([]);}
+      })
       .catch(err=>{if(live)setError(ERROR_MESSAGE(err));})
       .finally(()=>{if(live)setLoading(false);});
     return ()=>{live=false;};
-  },[section,activeOrganizationId,refreshToken]);
+  },[section,activeOrganizationId,refreshToken,activeBundle?.organization.name,canViewKnowledge]);
 
   const campaigns=useMemo(()=>resources.filter(r=>r.kind==='campaign'),[resources]);
   const channelRecords=useMemo(()=>resources.filter(r=>r.kind==='campaign_channel'),[resources]);
@@ -94,11 +131,22 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
     return items;
   },[resources,statusFilter,query,fromDate,toDate,campaignFilter,channelFilter,channelRecords]);
 
-  const createResource=async()=>{
+  const createResource=async(kindOverride?:MarketingResourceKind)=>{
     if(!activeOrganizationId||!newName.trim())return;
-    const kind=RESOURCE_KIND[section]||'campaign';
+    const kind=kindOverride||(section==='brand'?brandItemKind:(RESOURCE_KIND[section]||'campaign'));
     setSaving(true);setError('');
     try{await apiClient.marketing.createResource({organizationId:activeOrganizationId,kind,name:newName.trim(),summary:newSummary.trim(),status:'draft'});setNewName('');setNewSummary('');setCreateOpen(false);setRefreshToken(n=>n+1);setNotice('Marketing item created.');}
+    catch(err){setError(ERROR_MESSAGE(err));}
+    finally{setSaving(false);}
+  };
+  const editResource=async(item:MarketingResourceRecord)=>{
+    if(!activeOrganizationId)return;
+    const name=window.prompt('Update the Marketing record name',item.name);
+    if(name===null||!name.trim())return;
+    const summary=window.prompt('Update the description',item.summary);
+    if(summary===null)return;
+    setSaving(true);setError('');
+    try{const result=await apiClient.marketing.updateResource(item.id,{organizationId:activeOrganizationId,name:name.trim(),summary:summary.trim()});setResources(current=>current.map(row=>row.id===item.id?result.data:row));setNotice('Marketing record updated.');}
     catch(err){setError(ERROR_MESSAGE(err));}
     finally{setSaving(false);}
   };
@@ -110,7 +158,7 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
     finally{setSaving(false);}
   };
   const saveSettings=async()=>{
-    if(!settings||!brand)return;
+    if(!settings)return;
     setSaving(true);setError('');
     try{
       await apiClient.marketing.saveSettings({
@@ -119,15 +167,84 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
         approvalRequiredForExternalWrites:settings.approvalRequiredForExternalWrites,
         autonomyBudget:settings.autonomyBudget, allowedChannels:settings.allowedChannels
       });
-      await apiClient.marketing.saveBrandProfile({
-        organizationId:brand.organizationId, brandName:brand.brandName, tagline:brand.tagline,
-        websiteUrl:brand.websiteUrl, industry:brand.industry, audienceSummary:brand.audienceSummary,
-        voiceTraits:brand.voiceTraits, prohibitedClaims:brand.prohibitedClaims,
-        primaryColor:brand.primaryColor, secondaryColor:brand.secondaryColor, logoAssetId:brand.logoAssetId
-      });
-      setNotice('Marketing settings and brand profile saved.');
+      setNotice('Marketing settings saved.');
     }catch(err){setError(ERROR_MESSAGE(err));}
     finally{setSaving(false);}
+  };
+
+  const saveBrandProfile=async()=>{
+    if(!brand)return;
+    setSaving(true);setError('');
+    try{
+      await apiClient.marketing.saveBrandProfile({
+        organizationId:brand.organizationId,brandName:brand.brandName,tagline:brand.tagline,
+        websiteUrl:brand.websiteUrl,industry:brand.industry,audienceSummary:brand.audienceSummary,
+        companyDescription:brand.companyDescription,targetMarkets:brand.targetMarkets,
+        customerProfiles:brand.customerProfiles,pricingInformation:brand.pricingInformation,
+        uniqueSellingPropositions:brand.uniqueSellingPropositions,brandGuidelines:brand.brandGuidelines,
+        brandImageAssetIds:brand.brandImageAssetIds,voiceTraits:brand.voiceTraits,
+        prohibitedClaims:brand.prohibitedClaims,primaryColor:brand.primaryColor,
+        secondaryColor:brand.secondaryColor,logoAssetId:brand.logoAssetId
+      });
+      setNotice('Brand profile saved.');
+    }catch(err){setError(ERROR_MESSAGE(err));}
+    finally{setSaving(false);}
+  };
+  const createBrandCollection=async()=>{
+    if(!activeOrganizationId||!canManageKnowledge)return;
+    setSaving(true);setError('');
+    try{
+      const result=await apiClient.knowledge.createCollection({organizationId:activeOrganizationId,name:'Marketing Reference',description:'Brand, product, service, and marketing reference documents for this organization.'});
+      setBrandCollection(result.collection);setNotice('Marketing reference collection created.');
+    }catch(err){setError(ERROR_MESSAGE(err));}
+    finally{setSaving(false);}
+  };
+  const uploadBrandAsset=async()=>{
+    if(!activeOrganizationId||!brandCollection||!brandAssetFile||!canManageKnowledge)return;
+    if(brandAssetFile.size>5*1024*1024){setError('Knowledge Hub files must be 5 MB or smaller.');return;}
+    setSaving(true);setError('');
+    try{
+      const base64Data=await readFileAsBase64(brandAssetFile);
+      const uploaded=await apiClient.knowledge.uploadSource({
+        organizationId:activeOrganizationId,collectionId:brandCollection.id,
+        title:brandAssetFile.name.replace(/\.[^.]+$/,''),description:'Marketing brand or business reference asset.',
+        tags:['marketing-brand-asset'],fileName:brandAssetFile.name,
+        mimeType:brandAssetFile.type||'application/octet-stream',base64Data,processImmediately:true
+      });
+      setBrandSources(current=>[uploaded.source,...current.filter(item=>item.id!==uploaded.source.id)]);
+      setBrandAssetFile(null);setNotice('Brand or business asset uploaded and sent through Knowledge Hub processing.');
+    }catch(err){setError(ERROR_MESSAGE(err));}
+    finally{setSaving(false);}
+  };
+  const findBrandKnowledge=async()=>{
+    if(!activeOrganizationId||!knowledgeQuery.trim())return;
+    setSaving(true);setError('');
+    try{
+      const result=await apiClient.knowledge.retrieve({organizationId:activeOrganizationId,query:knowledgeQuery.trim(),collectionId:brandCollection?.id,limit:5});
+      setKnowledgeHits(result.citations);
+    }catch(err){setError(ERROR_MESSAGE(err));}
+    finally{setSaving(false);}
+  };
+  const updateBrandAsset=async(assetId:string,asLogo=false)=>{
+    if(!brand)return;
+    const next={...brand,logoAssetId:asLogo?assetId:brand.logoAssetId,brandImageAssetIds:Array.from(new Set([...brand.brandImageAssetIds,assetId])).slice(0,30)};
+    setBrand(next);setSaving(true);setError('');
+    try{await apiClient.marketing.saveBrandProfile({
+      organizationId:next.organizationId,brandName:next.brandName,tagline:next.tagline,
+      websiteUrl:next.websiteUrl,industry:next.industry,audienceSummary:next.audienceSummary,
+      companyDescription:next.companyDescription,targetMarkets:next.targetMarkets,
+      customerProfiles:next.customerProfiles,pricingInformation:next.pricingInformation,
+      uniqueSellingPropositions:next.uniqueSellingPropositions,brandGuidelines:next.brandGuidelines,
+      brandImageAssetIds:next.brandImageAssetIds,voiceTraits:next.voiceTraits,
+      prohibitedClaims:next.prohibitedClaims,primaryColor:next.primaryColor,
+      secondaryColor:next.secondaryColor,logoAssetId:next.logoAssetId
+    });setNotice(asLogo?'Logo selection saved.':'Brand image selection saved.');}
+    catch(err){setError(ERROR_MESSAGE(err));}
+    finally{setSaving(false);}
+  };
+  const setBrandList=(key:'targetMarkets'|'customerProfiles'|'uniqueSellingPropositions'|'voiceTraits'|'prohibitedClaims',value:string)=>{
+    if(!brand)return;
+    setBrand({...brand,[key]:value.split(',').map(item=>item.trim()).filter(Boolean).slice(0,20)});
   };
 
   const goTo=(next:Section)=>{setSection(next);setError('');setNotice('');setCreateOpen(false);};
@@ -144,7 +261,7 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
     const route=nonMarketingRoute[section];
     return <GlassCard className="sos-mkt-panel"><div className="sos-mkt-notice">{UNAVAILABLE[section]||'This channel is prepared in the Marketing catalog, but provider execution is not configured yet.'}</div>{route&&<Button variant="outline" onClick={()=>onNavigate(route)}>Open {route==='ai-workspace'?'AI Workspace':route==='analytics'?'Analytics':route==='workflows'?'Workflows':'Integrations'} <ArrowRight size={15}/></Button>}</GlassCard>;
   };
-  const renderItems=(items:MarketingResourceRecord[])=><div className="sos-mkt-list">{items.map(item=><div className="sos-mkt-row" key={item.id}><div><div className="sos-mkt-row-title">{item.name}</div><div className="sos-mkt-row-sub">{item.summary||'No description added.'}{item.tags.length>0?' · '+item.tags.join(', '):''}</div><div className="sos-mkt-row-sub">Updated {new Date(item.updatedAt).toLocaleDateString()}</div></div><div className="sos-mkt-row-actions"><StatusTag status={item.status==='active'?'ok':item.status==='draft'?'wa':item.status==='paused'?'wa':'off'} label={item.status}/><Button size="sm" variant="outline" disabled={saving} onClick={()=>void removeResource(item)} aria-label={'Delete '+item.name}><Trash2 size={14}/></Button></div></div>)}</div>;
+  const renderItems=(items:MarketingResourceRecord[])=><div className="sos-mkt-list">{items.map(item=><div className="sos-mkt-row" key={item.id}><div><div className="sos-mkt-row-title">{item.name}</div><div className="sos-mkt-row-sub">{item.summary||'No description added.'}{item.tags.length>0?' · '+item.tags.join(', '):''}</div><div className="sos-mkt-row-sub">Updated {new Date(item.updatedAt).toLocaleDateString()}</div></div><div className="sos-mkt-row-actions"><StatusTag status={item.status==='active'?'ok':item.status==='draft'?'wa':item.status==='paused'?'wa':'off'} label={item.status}/><Button size="sm" variant="outline" disabled={saving} onClick={()=>void editResource(item)}>Edit</Button><Button size="sm" variant="outline" disabled={saving} onClick={()=>void removeResource(item)} aria-label={'Delete '+item.name}><Trash2 size={14}/></Button></div></div>)}</div>;
   const renderCreate=()=>createOpen&&<GlassCard className="sos-mkt-panel"><h2 className="sos-h2">Create {sectionLabel.replace(/s$/,'')}</h2><div className="sos-mkt-form"><label>Name<input value={newName} maxLength={160} onChange={e=>setNewName(e.target.value)} /></label><label className="wide">Summary<textarea value={newSummary} maxLength={1000} rows={3} onChange={e=>setNewSummary(e.target.value)} /></label></div><div className="sos-mkt-inline-actions"><Button loading={saving} disabled={!newName.trim()} onClick={()=>void createResource()}>Create draft</Button><Button variant="outline" onClick={()=>setCreateOpen(false)}>Cancel</Button></div></GlassCard>;
 
   const renderOverview=()=> <div className="sos-mkt-root">
@@ -169,14 +286,48 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
     <GlassCard className="sos-mkt-panel"><h2 className="sos-h2">AI recommendations</h2><p className="sub">Recommendations are not available until campaign performance data is connected.</p><Button variant="outline" onClick={()=>onNavigate('ai-workspace')}><Sparkles size={15}/> Open AI Workspace</Button></GlassCard>
   </div>;
 
-  const renderSettings=()=>!settings||!brand?<p className="sub">Loading organization Marketing settings…</p>:<div className="sos-mkt-two-col">
+
+  const renderSourceRows=()=> <div className="sos-mkt-list">{brandSources.map(source=><div className="sos-mkt-row" key={source.id}><div><div className="sos-mkt-row-title">{source.title}</div><div className="sos-mkt-row-sub">{source.fileName} · {source.processingStatus}{source.errorMessage?' · '+source.errorMessage:''}</div></div><div className="sos-mkt-row-actions">{source.mimeType.startsWith('image/')&&<><Button size="sm" variant="outline" disabled={saving||!brand} onClick={()=>void updateBrandAsset(source.id,true)}>Use as logo</Button><Button size="sm" variant="outline" disabled={saving||!brand} onClick={()=>void updateBrandAsset(source.id,false)}>Add image</Button></>}</div></div>)}</div>;
+  const renderBrandKnowledge=()=>!brand?<p className="sub">Loading brand and business knowledge…</p>:<div className="sos-mkt-root">
+    <GlassCard className="sos-mkt-panel"><h2 className="sos-h2">Company and brand profile</h2><div className="sos-mkt-form">
+      <label>Brand name<input maxLength={160} value={brand.brandName} onChange={e=>setBrand({...brand,brandName:e.target.value})}/></label>
+      <label>Industry<input maxLength={100} value={brand.industry} onChange={e=>setBrand({...brand,industry:e.target.value})}/></label>
+      <label>Website URL<input maxLength={300} placeholder="https://" value={brand.websiteUrl} onChange={e=>setBrand({...brand,websiteUrl:e.target.value})}/></label>
+      <label>Tagline<input maxLength={300} value={brand.tagline} onChange={e=>setBrand({...brand,tagline:e.target.value})}/></label>
+      <label className="wide">Company information<textarea maxLength={2000} rows={3} value={brand.companyDescription} onChange={e=>setBrand({...brand,companyDescription:e.target.value})}/></label>
+      <label className="wide">Products and services overview<textarea maxLength={1000} rows={3} value={brand.audienceSummary} onChange={e=>setBrand({...brand,audienceSummary:e.target.value})}/></label>
+      <label>Target markets<textarea rows={2} value={brand.targetMarkets.join(', ')} onChange={e=>setBrandList('targetMarkets',e.target.value)}/></label>
+      <label>Customer profiles<textarea rows={2} value={brand.customerProfiles.join(', ')} onChange={e=>setBrandList('customerProfiles',e.target.value)}/></label>
+      <label>Pricing information<textarea maxLength={2000} rows={3} value={brand.pricingInformation} onChange={e=>setBrand({...brand,pricingInformation:e.target.value})}/></label>
+      <label>Unique selling propositions<textarea rows={3} value={brand.uniqueSellingPropositions.join(', ')} onChange={e=>setBrandList('uniqueSellingPropositions',e.target.value)}/></label>
+      <label>Brand voice traits<textarea rows={2} value={brand.voiceTraits.join(', ')} onChange={e=>setBrandList('voiceTraits',e.target.value)}/></label>
+      <label>Marketing restrictions<textarea rows={2} value={brand.prohibitedClaims.join(', ')} onChange={e=>setBrandList('prohibitedClaims',e.target.value)}/></label>
+      <label className="wide">Brand guidelines<textarea maxLength={4000} rows={4} value={brand.brandGuidelines} onChange={e=>setBrand({...brand,brandGuidelines:e.target.value})}/></label>
+      <label>Primary brand color<input type="color" value={brand.primaryColor} onChange={e=>setBrand({...brand,primaryColor:e.target.value})}/></label>
+      <label>Secondary brand color<input type="color" value={brand.secondaryColor} onChange={e=>setBrand({...brand,secondaryColor:e.target.value})}/></label>
+    </div><p className="sub">Logo asset: {brand.logoAssetId||'Not selected'}</p><div className="sos-mkt-inline-actions"><Button loading={saving} onClick={()=>void saveBrandProfile()}>Save brand profile</Button></div></GlassCard>
+    <div className="sos-mkt-two-col">
+      <GlassCard className="sos-mkt-panel"><h2 className="sos-h2">Products and services</h2><label>Name<input value={newName} maxLength={160} onChange={e=>setNewName(e.target.value)}/></label><label>Description, features and pricing<textarea value={newSummary} maxLength={1000} rows={3} onChange={e=>setNewSummary(e.target.value)}/></label><Button loading={saving} disabled={!newName.trim()} onClick={()=>void createResource('product_service')}>Add product or service</Button>{renderItems(resources.filter(r=>r.kind==='product_service'))}</GlassCard>
+      <GlassCard className="sos-mkt-panel"><h2 className="sos-h2">Competitor information</h2><label>Competitor name<input value={newName} maxLength={160} onChange={e=>setNewName(e.target.value)}/></label><label>Notes<textarea value={newSummary} maxLength={1000} rows={3} onChange={e=>setNewSummary(e.target.value)}/></label><Button loading={saving} disabled={!newName.trim()} onClick={()=>void createResource('competitor')}>Add competitor</Button>{renderItems(resources.filter(r=>r.kind==='competitor'))}</GlassCard>
+    </div>
+    <GlassCard className="sos-mkt-panel"><h2 className="sos-h2">Brand documents, logo and images</h2>
+      {!canViewKnowledge?<p className="sub">Knowledge Hub access is required to view reference documents and assets.</p>:!brandCollection?<><p className="sub">Marketing reference files use the existing organization Knowledge Hub collection and retrieval service.</p>{canManageKnowledge&&<Button loading={saving} onClick={()=>void createBrandCollection()}>Create Marketing reference collection</Button>}</>:<>
+        {canManageKnowledge&&<div className="sos-mkt-inline-actions"><input type="file" accept=".pdf,.txt,.md,.csv,.json,.png,.jpg,.jpeg,.webp" onChange={e=>setBrandAssetFile(e.target.files?.[0]||null)}/><Button loading={saving} disabled={!brandAssetFile} onClick={()=>void uploadBrandAsset()}>Upload document or image</Button></div>}
+        {brandSources.length?renderSourceRows():<p className="sub">No Marketing reference files uploaded for this organization.</p>}<Button size="sm" variant="outline" onClick={()=>onNavigate('knowledge')}>Manage reference files in Knowledge Hub</Button>
+        <div className="sos-mkt-filterbar"><label>Search Marketing knowledge<input value={knowledgeQuery} onChange={e=>setKnowledgeQuery(e.target.value)} placeholder="What does the brand say about…"/></label><Button loading={saving} disabled={!knowledgeQuery.trim()} onClick={()=>void findBrandKnowledge()}>Retrieve relevant passages</Button></div>
+        {knowledgeHits.map(hit=><div key={hit.chunkId} className="sos-mkt-row"><div><div className="sos-mkt-row-title">{hit.sourceTitle}</div><div className="sos-mkt-row-sub">{hit.snippet}</div></div></div>)}
+      </>}
+    </GlassCard>
+  </div>;
+
+  const renderSettings=()=>!settings?<p className="sub">Loading organization Marketing settings…</p>:<div className="sos-mkt-two-col">
     <GlassCard className="sos-mkt-panel"><h2 className="sos-h2">Marketing operation</h2><label className="sos-mkt-row"><span>Marketing module enabled</span><input type="checkbox" checked={settings.enabled} onChange={e=>setSettings({...settings,enabled:e.target.checked})}/></label><label className="sos-mkt-row"><span>Require approval before external writes</span><input type="checkbox" checked={settings.approvalRequiredForExternalWrites} onChange={e=>setSettings({...settings,approvalRequiredForExternalWrites:e.target.checked})}/></label><label className="sos-mkt-filterbar">Default mode<select value={settings.defaultMode} onChange={e=>setSettings({...settings,defaultMode:e.target.value as 'assistant'|'autonomous'})}><option value="assistant">Assistant</option><option value="autonomous">Autonomous</option></select></label><p className="sub">Autonomy budget defaults remain zero until you configure them through the API. External actions still require approval.</p></GlassCard>
-    <GlassCard className="sos-mkt-panel"><h2 className="sos-h2">Brand profile</h2><div className="sos-mkt-form"><label>Brand name<input value={brand.brandName} onChange={e=>setBrand({...brand,brandName:e.target.value})}/></label><label>Industry<input value={brand.industry} onChange={e=>setBrand({...brand,industry:e.target.value})}/></label><label>Website<input value={brand.websiteUrl} placeholder="https://" onChange={e=>setBrand({...brand,websiteUrl:e.target.value})}/></label><label>Tagline<input value={brand.tagline} onChange={e=>setBrand({...brand,tagline:e.target.value})}/></label><label className="wide">Audience summary<textarea rows={3} value={brand.audienceSummary} onChange={e=>setBrand({...brand,audienceSummary:e.target.value})}/></label></div></GlassCard>
     <div className="sos-mkt-inline-actions"><Button loading={saving} onClick={()=>void saveSettings()}>Save Marketing settings</Button></div>
   </div>;
 
   let body: ReactNode;
-  if(section==='overview')body=renderOverview();
+  if(section==='brand')body=renderBrandKnowledge();
+  else if(section==='overview')body=renderOverview();
   else if(section==='settings')body=renderSettings();
   else if(['media-studio','youtube','workflows','analytics','manager','integrations'].includes(section))body=section==='integrations'?<GlassCard className="sos-mkt-panel"><p className="sub">Manage provider connections using the existing organization integration system.</p><Button onClick={()=>onNavigate('integrations')}>Open Integrations</Button></GlassCard>:renderUnavailable();
   else body=<div className="sos-mkt-root">
