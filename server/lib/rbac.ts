@@ -45,6 +45,8 @@ export const PERMISSION_KEYS = [
   'sales:manage',
   'sales:reports',
   'sales:delete',
+  'marketing:view',
+  'marketing:manage',
 ] as const;
 
 export type PermissionKey = (typeof PERMISSION_KEYS)[number];
@@ -61,6 +63,7 @@ export type PermissionCategoryId =
   | 'integrations'
   | 'billing'
   | 'sales'
+  | 'marketing'
   | 'audit';
 
 export interface PermissionCategoryMeta {
@@ -141,6 +144,11 @@ export const PERMISSION_CATEGORIES: PermissionCategoryMeta[] = [
     id: 'sales',
     label: 'Sales & Customers',
     description: 'Customer CRM, lead capture, sales pipeline, omnichannel messaging, follow-ups, and reports.',
+  },
+  {
+    id: 'marketing',
+    label: 'Marketing Automation',
+    description: 'Organization marketing settings, brand profiles, campaigns, and related resources.',
   },
   {
     id: 'audit',
@@ -382,6 +390,20 @@ export const PERMISSION_CATALOG: PermissionDefinition[] = [
     sensitive: true,
   },
   {
+    key: 'marketing:view',
+    category: 'marketing',
+    label: 'View Marketing Automation',
+    description: 'View organization marketing settings, brand profiles, and resources.',
+    sensitive: false,
+  },
+  {
+    key: 'marketing:manage',
+    category: 'marketing',
+    label: 'Manage Marketing Automation',
+    description: 'Create and update organization marketing settings, brand profiles, and resources.',
+    sensitive: true,
+  },
+  {
     key: 'sales:view',
     category: 'sales',
     label: 'View Sales & Customers',
@@ -432,6 +454,8 @@ export const OWNER_LOCKED_PERMISSIONS: PermissionKey[] = [
   'sales:view',
   'sales:reports',
   'sales:delete',
+  'marketing:view',
+  'marketing:manage',
 ];
 
 export const ROLE_DEFINITIONS: RoleDefinition[] = [
@@ -487,6 +511,8 @@ export const ROLE_DEFINITIONS: RoleDefinition[] = [
       'sales:view',
       'sales:manage',
       'sales:reports',
+      'marketing:view',
+      'marketing:manage',
     ],
   },
   {
@@ -512,6 +538,7 @@ export const ROLE_DEFINITIONS: RoleDefinition[] = [
       'audit:view',
       'sales:view',
       'sales:reports',
+      'marketing:view',
     ],
   },
   {
@@ -541,6 +568,7 @@ export const ROLE_DEFINITIONS: RoleDefinition[] = [
       'analytics:view',
       'sales:view',
       'sales:manage',
+      'marketing:view',
     ],
   },
 ];

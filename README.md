@@ -19,7 +19,7 @@ AI-powered business operations workspace built with React, TypeScript, Vite, Tai
 
 ## Marketing Automation
 
-Stage 01 establishes shared contracts in `server/lib/marketing/` and documents how the module will reuse the existing orchestrator, workflow engine, approval center, integration execution, tenant isolation, and UI system. Feature services, persistence, routes, providers, and UI are added in later stages. See [Marketing Automation architecture](docs/marketing-automation/architecture.md).
+Stages 01–02 establish shared contracts, organization-scoped schema, RBAC permissions, and a versioned Marketing API. Marketing reuses the existing orchestrator, workflow engine, approval center, integration execution, tenant isolation, and UI system. See [Marketing Automation architecture](docs/marketing-automation/architecture.md) and [database/API notes](docs/marketing-automation/database-api.md).
 
 ## Environment Variables
 

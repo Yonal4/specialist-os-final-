@@ -19,6 +19,7 @@ import { migration012TeamPermissions } from './012_team_permissions.ts';
 import { migration013AnalyticsActivity } from './013_analytics_activity.ts';
 import { migration014BillingSubscriptions } from './014_billing_subscriptions.ts';
 import { migration015SalesCustomers } from './015_sales_customers.ts';
+import { migration016MarketingFoundation } from './016_marketing_foundation.ts';
 
 export const MIGRATIONS: MigrationDefinition[] = [
   migration001InitialFoundation,
@@ -36,6 +37,7 @@ export const MIGRATIONS: MigrationDefinition[] = [
   migration013AnalyticsActivity,
   migration014BillingSubscriptions,
   migration015SalesCustomers,
+  migration016MarketingFoundation,
 ];
 
 export interface MigrationRunResult {

@@ -3940,6 +3940,232 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "MarketingResource": {
+      "title": "MarketingResource",
+      "description": "Organization-scoped marketing metadata record with typed relationships to goals, campaigns, content, audience and reporting resources.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "goal",
+            "strategy",
+            "campaign",
+            "campaign_channel",
+            "content_item",
+            "media_asset",
+            "social_account",
+            "email_campaign",
+            "contact",
+            "audience_segment",
+            "lead",
+            "analytics"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "active",
+            "paused",
+            "archived",
+            "completed"
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20
+        },
+        "referenceIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 50
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "kind",
+        "name",
+        "summary",
+        "status",
+        "tags",
+        "referenceIds",
+        "createdBy",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MarketingSettings": {
+      "title": "MarketingSettings",
+      "description": "Organization marketing defaults, autonomy limits, and allowed channels. Provider credentials are forbidden.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "organizationId": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "defaultMode": {
+          "type": "string",
+          "enum": [
+            "assistant",
+            "autonomous"
+          ]
+        },
+        "approvalRequiredForExternalWrites": {
+          "type": "boolean"
+        },
+        "autonomyBudget": {
+          "type": "object"
+        },
+        "allowedChannels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "enabled",
+        "defaultMode",
+        "approvalRequiredForExternalWrites",
+        "autonomyBudget",
+        "allowedChannels",
+        "updatedAt"
+      ]
+    },
+    "MarketingBrandProfile": {
+      "title": "MarketingBrandProfile",
+      "description": "Organization-owned identity and writing guidance profile.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "organizationId": {
+          "type": "string"
+        },
+        "brandName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "websiteUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "industry": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "audienceSummary": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "voiceTraits": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "prohibitedClaims": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "primaryColor": {
+          "type": "string"
+        },
+        "secondaryColor": {
+          "type": "string"
+        },
+        "logoAssetId": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "organizationId",
+        "brandName",
+        "tagline",
+        "websiteUrl",
+        "industry",
+        "audienceSummary",
+        "voiceTraits",
+        "prohibitedClaims",
+        "primaryColor",
+        "secondaryColor",
+        "logoAssetId",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -4170,6 +4396,62 @@
     "/_meta/{migrationId}": {
       "schema": { "$ref": "#/entities/MigrationRecord" },
       "description": "System migration metadata locked against client writes."
+    },
+    "/organizations/{organizationId}/marketing_settings/{settingsId}": {
+      "schema": { "$ref": "#/entities/MarketingSettings" },
+      "description": "Organization-scoped Marketing defaults and autonomy policy; contains no provider secrets."
+    },
+    "/organizations/{organizationId}/marketing_brand_profiles/{profileId}": {
+      "schema": { "$ref": "#/entities/MarketingBrandProfile" },
+      "description": "Organization-scoped brand voice and identity guidance."
+    },
+    "/organizations/{organizationId}/marketing_goals/{goalId}": {
+      "schema": { "$ref": "#/entities/MarketingResource" },
+      "description": "Marketing goal records."
+    },
+    "/organizations/{organizationId}/marketing_strategies/{strategyId}": {
+      "schema": { "$ref": "#/entities/MarketingResource" },
+      "description": "Strategies linked to goal IDs in the same organization."
+    },
+    "/organizations/{organizationId}/marketing_campaigns/{campaignId}": {
+      "schema": { "$ref": "#/entities/MarketingResource" },
+      "description": "Campaigns linked to strategy and goal IDs."
+    },
+    "/organizations/{organizationId}/marketing_campaigns/{campaignId}/channels/{channelId}": {
+      "schema": { "$ref": "#/entities/MarketingResource" },
+      "description": "Campaign channel assignments."
+    },
+    "/organizations/{organizationId}/marketing_content_items/{contentId}": {
+      "schema": { "$ref": "#/entities/MarketingResource" },
+      "description": "Content metadata linked to campaign and channel IDs."
+    },
+    "/organizations/{organizationId}/marketing_media_assets/{assetId}": {
+      "schema": { "$ref": "#/entities/MarketingResource" },
+      "description": "Media metadata; binary objects are stored separately."
+    },
+    "/organizations/{organizationId}/marketing_social_accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/MarketingResource" },
+      "description": "Non-secret social account metadata; credentials remain in Integrations."
+    },
+    "/organizations/{organizationId}/marketing_email_campaigns/{emailCampaignId}": {
+      "schema": { "$ref": "#/entities/MarketingResource" },
+      "description": "Email campaign metadata linked to campaign and segment IDs."
+    },
+    "/organizations/{organizationId}/marketing_contacts/{contactId}": {
+      "schema": { "$ref": "#/entities/MarketingResource" },
+      "description": "Marketing audience references; CRM PII remains in Sales records."
+    },
+    "/organizations/{organizationId}/marketing_audience_segments/{segmentId}": {
+      "schema": { "$ref": "#/entities/MarketingResource" },
+      "description": "Audience segment metadata linked to contacts and campaigns."
+    },
+    "/organizations/{organizationId}/marketing_leads/{leadId}": {
+      "schema": { "$ref": "#/entities/MarketingResource" },
+      "description": "Marketing lead attribution linked to Sales lead IDs."
+    },
+    "/organizations/{organizationId}/marketing_analytics/{snapshotId}": {
+      "schema": { "$ref": "#/entities/MarketingResource" },
+      "description": "Organization-scoped marketing analytics snapshots."
     }
   }
 }

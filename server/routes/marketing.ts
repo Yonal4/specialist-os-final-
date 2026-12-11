@@ -1,0 +1,131 @@
+import { Router, type Response } from 'express';
+import { ValidationError } from '../lib/errors.ts';
+import {
+  marketingBrandProfileInputSchema,
+  marketingListQuerySchema,
+  marketingResourceCreateSchema,
+  marketingResourceUpdateSchema,
+  marketingSettingsInputSchema,
+  type MarketingBrandProfileInput,
+  type MarketingResourceCreate,
+  type MarketingResourceUpdate,
+  type MarketingSettingsInput,
+} from '../lib/marketing/apiTypes.ts';
+import { requireAuth, requireVerifiedEmail, type AuthRequest } from '../middleware/auth.ts';
+import { createRateLimiter } from '../middleware/rateLimit.ts';
+import { validateBody } from '../middleware/validate.ts';
+import {
+  createMarketingResource,
+  deleteMarketingResource,
+  getMarketingBrandProfile,
+  getMarketingResource,
+  getMarketingSettings,
+  listMarketingResources,
+  saveMarketingBrandProfile,
+  saveMarketingSettings,
+  updateMarketingResource,
+} from '../services/marketingService.ts';
+
+export const marketingRouter = Router();
+const readLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 120, keyPrefix: 'marketing-read' });
+const writeLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 30, keyPrefix: 'marketing-write' });
+marketingRouter.use('/v1/marketing', requireAuth, requireVerifiedEmail);
+
+function resourceId(value: string | string[] | undefined): string {
+  const id = Array.isArray(value) ? value[0] : value;
+  if (!id) throw new ValidationError('A marketing resource ID is required.');
+  return id;
+}
+function organizationId(value: unknown): string {
+  const parsed = marketingListQuerySchema.shape.organizationId.safeParse(value);
+  if (!parsed.success) throw new ValidationError('A valid organizationId is required.');
+  return parsed.data;
+}
+
+marketingRouter.get('/v1/marketing/resources', readLimiter, (req: AuthRequest, res: Response) => {
+  const parsed = marketingListQuerySchema.safeParse(req.query);
+  if (!parsed.success) throw new ValidationError(
+    'Invalid Marketing query parameters.',
+    parsed.error.issues.map((issue) => ({ path: issue.path.join('.'), message: issue.message }))
+  );
+  const result = listMarketingResources({ ...parsed.data, userId: req.authUser!.uid });
+  res.status(200).json({ data: result.items, pagination: result.pagination });
+});
+
+marketingRouter.post(
+  '/v1/marketing/resources',
+  writeLimiter,
+  validateBody(marketingResourceCreateSchema),
+  (req: AuthRequest, res: Response) => {
+    const input = req.body as MarketingResourceCreate;
+    const result = createMarketingResource({ ...input, userId: req.authUser!.uid });
+    res.status(201).json({ data: result });
+  }
+);
+
+marketingRouter.get('/v1/marketing/resources/:resourceId', readLimiter, (req: AuthRequest, res: Response) => {
+  const result = getMarketingResource({
+    organizationId: organizationId(req.query.organizationId),
+    userId: req.authUser!.uid,
+    id: resourceId(req.params.resourceId),
+  });
+  res.status(200).json({ data: result });
+});
+
+marketingRouter.patch(
+  '/v1/marketing/resources/:resourceId',
+  writeLimiter,
+  validateBody(marketingResourceUpdateSchema),
+  (req: AuthRequest, res: Response) => {
+    const body = req.body as MarketingResourceUpdate;
+    const { organizationId: orgId, ...patch } = body;
+    const result = updateMarketingResource({
+      organizationId: orgId,
+      userId: req.authUser!.uid,
+      id: resourceId(req.params.resourceId),
+      patch,
+    });
+    res.status(200).json({ data: result });
+  }
+);
+
+marketingRouter.delete('/v1/marketing/resources/:resourceId', writeLimiter, (req: AuthRequest, res: Response) => {
+  deleteMarketingResource({
+    organizationId: organizationId(req.query.organizationId),
+    userId: req.authUser!.uid,
+    id: resourceId(req.params.resourceId),
+  });
+  res.status(204).end();
+});
+
+marketingRouter.get('/v1/marketing/settings', readLimiter, (req: AuthRequest, res: Response) => {
+  const data = getMarketingSettings({ organizationId: organizationId(req.query.organizationId), userId: req.authUser!.uid });
+  res.status(200).json({ data });
+});
+marketingRouter.put(
+  '/v1/marketing/settings',
+  writeLimiter,
+  validateBody(marketingSettingsInputSchema),
+  (req: AuthRequest, res: Response) => {
+    const body = req.body as MarketingSettingsInput & { organizationId: string };
+    const { organizationId: orgId, ...value } = body;
+    const data = saveMarketingSettings({ organizationId: orgId, userId: req.authUser!.uid, value });
+    res.status(200).json({ data });
+  }
+);
+
+marketingRouter.get('/v1/marketing/brand-profile', readLimiter, (req: AuthRequest, res: Response) => {
+  const data = getMarketingBrandProfile({ organizationId: organizationId(req.query.organizationId), userId: req.authUser!.uid });
+  res.status(200).json({ data });
+});
+marketingRouter.put(
+  '/v1/marketing/brand-profile',
+  writeLimiter,
+  validateBody(marketingBrandProfileInputSchema),
+  (req: AuthRequest, res: Response) => {
+    const body = req.body as MarketingBrandProfileInput & { organizationId: string };
+    const { organizationId: orgId, ...value } = body;
+    const data = saveMarketingBrandProfile({ organizationId: orgId, userId: req.authUser!.uid, value });
+    res.status(200).json({ data });
+  }
+);

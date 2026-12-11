@@ -12,6 +12,7 @@ import { knowledgeRouter } from './knowledge.ts';
 import { orchestratorRouter } from './orchestrator.ts';
 import { organizationsRouter } from './organizations.ts';
 import { salesRouter } from './sales.ts';
+import { marketingRouter } from './marketing.ts';
 import { teamRouter } from './team.ts';
 import { workflowsRouter } from './workflows.ts';
 
@@ -32,3 +33,4 @@ apiRouter.use(documentsRouter);
 apiRouter.use(approvalsRouter);
 apiRouter.use(workflowsRouter);
 apiRouter.use(salesRouter);
+apiRouter.use(marketingRouter);

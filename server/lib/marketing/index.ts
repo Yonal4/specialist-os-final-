@@ -21,3 +21,10 @@ export type {
   MediaGenerationRequest,
   MediaGenerationResult,
 } from './types.ts';
+
+export type {
+  MarketingBrandProfile, MarketingBrandProfileInput, MarketingListFilters,
+  MarketingResourceCreate, MarketingResourceKind, MarketingResourceRecord,
+  MarketingResourceStatus, MarketingResourceUpdate, MarketingSettings,
+  MarketingSettingsInput,
+} from './apiTypes.ts';
