@@ -3,6 +3,7 @@ import { ValidationError } from '../lib/errors.ts';
 import {
   marketingBrandProfileInputSchema,
   marketingImageRequestSchema,
+  marketingVideoRequestSchema,
   marketingListQuerySchema,
   marketingResourceCreateSchema,
   marketingResourceUpdateSchema,
@@ -30,11 +31,13 @@ import {
   requestMarketingCampaignApproval,
 } from '../services/marketingService.ts';
 import { createMarketingImageGeneration, getMarketingImageJob, getMarketingGeneratedImage, getMarketingImageProviderConfiguration } from '../services/marketingImageService.ts';
+import { createMarketingVideoGeneration, getMarketingVideoJob, getMarketingVideoProviderStatus, getMarketingGeneratedVideoStream } from '../services/marketingVideoService.ts';
 
 export const marketingRouter = Router();
 const readLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 120, keyPrefix: 'marketing-read' });
 const writeLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 30, keyPrefix: 'marketing-write' });
 const imageGenerationLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 8, keyPrefix: 'marketing-image-generation' });
+const videoGenerationLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 4, keyPrefix: 'marketing-video-generation' });
 marketingRouter.use('/v1/marketing', requireAuth, requireVerifiedEmail);
 
 function resourceId(value: string | string[] | undefined): string {
@@ -65,6 +68,27 @@ marketingRouter.get('/v1/marketing/images/jobs/:jobId', readLimiter, (req: AuthR
 marketingRouter.get('/v1/marketing/images/assets/:assetId', readLimiter, (req: AuthRequest, res: Response) => {
   const data=getMarketingGeneratedImage({organizationId:organizationId(req.query.organizationId),userId:req.authUser!.uid,assetId:resourceId(req.params.assetId)});
   res.status(200).json({data});
+});
+
+marketingRouter.get('/v1/marketing/videos/providers', readLimiter, (req: AuthRequest, res: Response) => {
+  const data=getMarketingVideoProviderStatus({organizationId:organizationId(req.query.organizationId),userId:req.authUser!.uid});
+  res.status(200).json({data:{providers:data}});
+});
+marketingRouter.post('/v1/marketing/videos/jobs', videoGenerationLimiter, validateBody(marketingVideoRequestSchema), (req: AuthRequest, res: Response) => {
+  const input=req.body as import('../lib/marketing/apiTypes.ts').MarketingVideoRequest;
+  const job=createMarketingVideoGeneration({organizationId:input.organizationId,userId:req.authUser!.uid,input});
+  res.status(202).json({data:job});
+});
+marketingRouter.get('/v1/marketing/videos/jobs/:jobId', readLimiter, (req: AuthRequest, res: Response) => {
+  const job=getMarketingVideoJob({organizationId:organizationId(req.query.organizationId),userId:req.authUser!.uid,jobId:resourceId(req.params.jobId)});
+  res.status(200).json({data:job});
+});
+marketingRouter.get('/v1/marketing/videos/assets/:assetId', readLimiter, (req: AuthRequest, res: Response, next) => {
+  try {
+    const result=getMarketingGeneratedVideoStream({organizationId:organizationId(req.query.organizationId),userId:req.authUser!.uid,assetId:resourceId(req.params.assetId)});
+    res.setHeader('Content-Type','video/mp4');res.setHeader('Content-Disposition','attachment; filename="'+result.fileName+'"');res.setHeader('Cache-Control','private, no-store');
+    result.stream.on('error',next).pipe(res);
+  } catch(error) { next(error); }
 });
 
 marketingRouter.get('/v1/marketing/resources', readLimiter, (req: AuthRequest, res: Response) => {

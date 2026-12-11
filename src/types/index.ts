@@ -2402,3 +2402,17 @@ export interface MarketingBrandProfileRecord {
   createdAt: string;
   updatedAt: string;
 }
+
+export type MarketingVideoProviderId='byteplus_seedance'|'google_veo';
+export interface MarketingVideoModelCapability {
+ provider:MarketingVideoProviderId;model:string;aspectRatios:string[];durations:number[];resolutions:string[];referenceMimeTypes:string[];
+ textToVideo:boolean;imageToVideo:boolean;maxVariations:number;
+}
+export interface MarketingVideoProviderConfiguration {providers:{id:MarketingVideoProviderId;configured:boolean;models:MarketingVideoModelCapability[]}[]}
+export interface MarketingVideoJobRecord {
+ id:string;organizationId:string;createdBy:string;provider:MarketingVideoProviderId;model:string;
+ status:'queued'|'running'|'succeeded'|'failed';allowFallback:boolean;fallbackFrom?:MarketingVideoProviderId;aspectRatio:string;durationSeconds:number;resolution:string;
+ assetId?:string;usage:{inputTokens?:number;outputTokens?:number;totalTokens?:number};
+ estimatedCostUsd:number|null;costStatus:'provider_did_not_report_cost'|'estimate_unavailable';
+ retryCount:number;errorCode?:string;errorMessage?:string;createdAt:string;updatedAt:string;completedAt?:string;
+}

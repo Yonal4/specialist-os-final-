@@ -56,6 +56,9 @@ import type {
   MessageFeedback,
   MarketingBrandProfileRecord,
   MarketingGeneratedImageData,
+  MarketingVideoJobRecord,
+  MarketingVideoProviderConfiguration,
+  MarketingVideoProviderId,
   MarketingImageJobRecord,
   MarketingImageProviderConfiguration,
   MarketingImageProviderId,
@@ -2383,6 +2386,14 @@ export const apiClient = {
       apiRequest<{data:MarketingImageJobRecord}>(`/api/v1/marketing/images/jobs/${encodeURIComponent(jobId)}?organizationId=${encodeURIComponent(organizationId)}`,{method:'GET'}),
     getGeneratedImage: (organizationId:string,assetId:string) =>
       apiRequest<{data:MarketingGeneratedImageData}>(`/api/v1/marketing/images/assets/${encodeURIComponent(assetId)}?organizationId=${encodeURIComponent(organizationId)}`,{method:'GET'}),
+    videoProviders: (organizationId:string) =>
+      apiRequest<{data:MarketingVideoProviderConfiguration}>(`/api/v1/marketing/videos/providers?organizationId=${encodeURIComponent(organizationId)}`,{method:'GET'}),
+    createVideoJob: (payload:{organizationId:string;provider:MarketingVideoProviderId;model:string;idempotencyKey:string;allowFallback:boolean;prompt:string;aspectRatio:string;durationSeconds:number;resolution:string;referenceImage?:{fileName:string;mimeType:'image/png'|'image/jpeg'|'image/webp';base64Data:string}}) =>
+      apiRequest<{data:MarketingVideoJobRecord}>('/api/v1/marketing/videos/jobs',{method:'POST',body:JSON.stringify(payload)}),
+    getVideoJob: (organizationId:string,jobId:string) =>
+      apiRequest<{data:MarketingVideoJobRecord}>(`/api/v1/marketing/videos/jobs/${encodeURIComponent(jobId)}?organizationId=${encodeURIComponent(organizationId)}`,{method:'GET'}),
+    downloadVideo: (organizationId:string,assetId:string) =>
+      downloadAuthorizedFile(`/api/v1/marketing/videos/assets/${encodeURIComponent(assetId)}?organizationId=${encodeURIComponent(organizationId)}`,assetId+'.mp4'),
     resources: (params: { organizationId: string; kind?: MarketingResourceKind; status?: MarketingResourceStatus; q?: string; page?: number; pageSize?: number }) => {
       const qs = new URLSearchParams({ organizationId: params.organizationId });
       if (params.kind) qs.set('kind', params.kind);

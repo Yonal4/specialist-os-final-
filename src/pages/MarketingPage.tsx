@@ -5,7 +5,7 @@ import { ArrowRight, BarChart3, Megaphone, Plus, RefreshCw, Sparkles, Trash2 } f
 import { Button, EmptyState, GlassCard, PageHeader, StatusTag } from '../components/ui';
 import { useWorkspace } from '../contexts/WorkspaceContext';
 import { ApiClientError, apiClient } from '../lib/api';
-import type { KnowledgeCitation, KnowledgeCollectionRecord, KnowledgeSourceRecord, MarketingBrandProfileRecord, MarketingResourceKind, MarketingResourceRecord, MarketingSettingsRecord, MarketingImageJobRecord, MarketingImageProviderConfiguration, MarketingImageProviderId, RouteId } from '../types';
+import type { KnowledgeCitation, KnowledgeCollectionRecord, KnowledgeSourceRecord, MarketingBrandProfileRecord, MarketingResourceKind, MarketingResourceRecord, MarketingSettingsRecord, MarketingImageJobRecord, MarketingImageProviderConfiguration, MarketingImageProviderId, MarketingVideoJobRecord, MarketingVideoProviderConfiguration, MarketingVideoProviderId, RouteId } from '../types';
 
 type MarketingContentEnvelope = {schemaVersion?:number;content?:string;contentType?:string;channel?:string;language?:string;audience?:string;objective?:string;campaignId?:string;mediaAssetId?:string;scheduledAt?:string;approvalId?:string;approvalStatus?:string;versions?:{version:number;content:string;savedAt:string}[]};
 type Section = 'overview' | 'strategy' | 'campaigns' | 'content' | 'media-studio' | 'library' | 'social' | 'youtube' | 'email' | 'leads' | 'workflows' | 'analytics' | 'manager' | 'integrations' | 'settings' | 'brand';
@@ -106,6 +106,17 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
   const [imageJob,setImageJob]=useState<MarketingImageJobRecord|null>(null);
   const [imageSubmitting,setImageSubmitting]=useState(false);
   const [imagePreviews,setImagePreviews]=useState<Record<string,string>>({});
+  const [videoProviderConfiguration,setVideoProviderConfiguration]=useState<MarketingVideoProviderConfiguration|null>(null);
+  const [videoProvider,setVideoProvider]=useState<MarketingVideoProviderId>('byteplus_seedance');
+  const [videoModel,setVideoModel]=useState('dreamina-seedance-2-5-260628');
+  const [videoPrompt,setVideoPrompt]=useState('');
+  const [videoAspectRatio,setVideoAspectRatio]=useState('16:9');
+  const [videoDuration,setVideoDuration]=useState(6);
+  const [videoResolution,setVideoResolution]=useState('720p');
+  const [allowVideoFallback,setAllowVideoFallback]=useState(false);
+  const [videoReferenceFile,setVideoReferenceFile]=useState<File|null>(null);
+  const [videoJob,setVideoJob]=useState<MarketingVideoJobRecord|null>(null);
+  const [videoSubmitting,setVideoSubmitting]=useState(false);
 
   const load = useCallback(async()=>{
     const requestId=++loadSequenceRef.current;
@@ -139,11 +150,12 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
     if(section==='media-studio'){
       setLoading(true);setError('');
       try{
-        const [assets,providers]=await Promise.all([
+        const [assets,providers,videoProviders]=await Promise.all([
           apiClient.marketing.resources({organizationId:activeOrganizationId,kind:'media_asset',pageSize:100}),
           apiClient.marketing.imageProviders(activeOrganizationId),
+          apiClient.marketing.videoProviders(activeOrganizationId),
         ]);
-        if(isCurrent()){setResources(assets.data);setImageProviderConfiguration(providers.data);}
+        if(isCurrent()){setResources(assets.data);setImageProviderConfiguration(providers.data);setVideoProviderConfiguration(videoProviders.data);}
       }catch(err){if(isCurrent())setError(ERROR_MESSAGE(err));}
       finally{if(isCurrent())setLoading(false);}
       return;
@@ -179,7 +191,7 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
   useEffect(()=>{
     setResources([]);setBrand(null);setBrandCollection(null);setBrandSources([]);setKnowledgeQuery('');setKnowledgeHits([]);setBrandAssetFile(null);setSettings(null);
     setStrategyGoal('');setStrategyName('');setStrategyBudget('');setStrategyTimeline('90 days');setStrategyDraft('');setSelectedStrategyId('');setSelectedGoalId('');setStrategyConversationId('');
-    setStrategyMode('assistant');setPerformanceNotes('');setImageProviderConfiguration(null);setImageJob(null);setImagePrompt('');setImageReferenceFile(null);setImagePreviews({});setContentSelectedId('');setContentDraft('');setContentTitle('');setContentConversationId('');setLoading(false);setSaving(false);setStrategyGenerating(false);
+    setStrategyMode('assistant');setPerformanceNotes('');setImageProviderConfiguration(null);setImageJob(null);setImagePrompt('');setImageReferenceFile(null);setImagePreviews({});setVideoProviderConfiguration(null);setVideoJob(null);setVideoPrompt('');setVideoReferenceFile(null);setVideoSubmitting(false);setAllowVideoFallback(false);setContentSelectedId('');setContentDraft('');setContentTitle('');setContentConversationId('');setLoading(false);setSaving(false);setStrategyGenerating(false);
   },[activeOrganizationId]);
   useEffect(()=>{
     if(!['settings','brand','strategy'].includes(section)||!activeOrganizationId)return;
@@ -524,6 +536,66 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
     if(current&&!current.aspectRatios.includes(imageAspectRatio))setImageAspectRatio(current.aspectRatios[0]);
     if(current&&!current.resolutions.includes(imageResolution))setImageResolution(current.resolutions[0]);
   },[imageProviderConfiguration,imageProvider,imageModel,imageFormat,imageAspectRatio,imageResolution]);
+  const videoAssets=resources.filter(r=>r.kind==='media_asset'&&r.tags.includes('generated-video'));
+  const selectedVideoProvider=videoProviderConfiguration?.providers.find(item=>item.id===videoProvider);
+  const videoModels=selectedVideoProvider?.models||[];
+  const selectedVideoCapabilities=videoModels.find(item=>item.model===videoModel);
+  useEffect(()=>{
+    if(videoModels.length&&!videoModels.some(item=>item.model===videoModel))setVideoModel(videoModels[0].model);
+    const current=videoModels.find(item=>item.model===videoModel);
+    if(current&&!current.aspectRatios.includes(videoAspectRatio))setVideoAspectRatio(current.aspectRatios[0]);
+    if(current&&!current.resolutions.includes(videoResolution))setVideoResolution(current.resolutions[0]);
+    if(current&&!current.durations.includes(videoDuration))setVideoDuration(current.durations[0]);
+  },[videoProviderConfiguration,videoProvider,videoModel,videoAspectRatio,videoResolution,videoDuration]);
+  useEffect(()=>{
+    if(!activeOrganizationId||!videoJob||!['queued','running'].includes(videoJob.status)||section!=='media-studio')return;
+    let live=true;let timer:ReturnType<typeof setTimeout>;
+    const poll=async()=>{
+      try{const result=await apiClient.marketing.getVideoJob(activeOrganizationId,videoJob.id);if(!live)return;setVideoJob(result.data);
+        if(result.data.status==='succeeded'){setNotice('Video generation completed. The MP4 is saved in this organization’s Media Library.');setRefreshToken(n=>n+1);return;}
+        if(result.data.status==='failed'){setError(result.data.errorMessage||'Video generation failed.');return;}
+      }catch(err){if(live)setError(ERROR_MESSAGE(err));}
+      if(live)timer=setTimeout(()=>void poll(),5000);
+    };
+    timer=setTimeout(()=>void poll(),2000);return()=>{live=false;clearTimeout(timer);};
+  },[videoJob?.id,videoJob?.status,activeOrganizationId,section]);
+  const generateMarketingVideo=async()=>{
+    if(!activeOrganizationId||!canManageMarketing||!videoPrompt.trim()||!selectedVideoProvider?.configured||!selectedVideoCapabilities)return;
+    if(videoReferenceFile&&videoReferenceFile.size>7*1024*1024){setError('Reference image must be 7 MB or smaller.');return;}
+    setVideoSubmitting(true);setError('');setNotice('');
+    try{
+      const profile=await apiClient.marketing.getBrandProfile(activeOrganizationId).catch(()=>({data:null}));
+      const brandContext=profile.data?'\\n\\nBrand context: '+profile.data.brandName+'; colors '+profile.data.primaryColor+' and '+profile.data.secondaryColor+'; voice '+profile.data.voiceTraits.join(', ')+'. Guidelines: '+profile.data.brandGuidelines+'. Restrictions: '+profile.data.prohibitedClaims.join('; ')+'. Respect these brand constraints.':'';
+      const extension=videoReferenceFile?.name.toLowerCase().split('.').pop();
+      const mime=videoReferenceFile?.type||({png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp'} as Record<string,string>)[extension||''];
+      if(videoReferenceFile&&(!mime||!['image/png','image/jpeg','image/webp'].includes(mime))){setError('Reference image must be PNG, JPEG or WebP.');return;}
+      const referenceImage=videoReferenceFile?{fileName:videoReferenceFile.name,mimeType:mime as 'image/png'|'image/jpeg'|'image/webp',base64Data:await readFileAsBase64(videoReferenceFile)}:undefined;
+      const result=await apiClient.marketing.createVideoJob({organizationId:activeOrganizationId,provider:videoProvider,model:videoModel,idempotencyKey:window.crypto.randomUUID(),allowFallback:allowVideoFallback,prompt:videoPrompt.trim()+brandContext,aspectRatio:videoAspectRatio,durationSeconds:videoDuration,resolution:videoResolution,referenceImage});
+      if(activeOrgRef.current===activeOrganizationId){setVideoJob(result.data);setNotice('Video job queued. Status will update while the provider renders the clip.');}
+    }catch(err){if(activeOrgRef.current===activeOrganizationId)setError(ERROR_MESSAGE(err));}
+    finally{if(activeOrgRef.current===activeOrganizationId)setVideoSubmitting(false);}
+  };
+  const renderVideoStudio=()=> <GlassCard className="sos-mkt-panel">
+    <h2 className="sos-h2">AI Video Studio</h2>
+    <p className="sub">Create a marketing clip from a text prompt or reference image. Jobs run asynchronously; completed MP4 files are saved to your organization’s Media Library. Videos are never published automatically. Google Cloud Veo requires a service account and private output bucket.</p>
+    {!videoProviderConfiguration?<p className="sub">Loading video provider capabilities…</p>:<div className="sos-mkt-form">
+      <label>Provider<select value={videoProvider} onChange={e=>setVideoProvider(e.target.value as MarketingVideoProviderId)}>{videoProviderConfiguration.providers.map(p=><option key={p.id} value={p.id}>{p.id==='byteplus_seedance'?'BytePlus Seedance':'Google Cloud Veo'}{p.configured?'':' · credentials not configured'}</option>)}</select></label>
+      <label>Model<select value={videoModel} onChange={e=>setVideoModel(e.target.value)}>{videoModels.map(m=><option key={m.model} value={m.model}>{m.model}</option>)}</select></label>
+      {!selectedVideoProvider?.configured&&<p className="sub">Set the required provider credentials on the server: {videoProvider==='byteplus_seedance'?'BYTEPLUS_ARK_API_KEY':'GOOGLE_CLOUD_PROJECT, GOOGLE_CLOUD_SERVICE_ACCOUNT_JSON, and GOOGLE_CLOUD_VIDEO_STORAGE_URI'}.</p>}
+      <label>Prompt<textarea rows={5} maxLength={4000} value={videoPrompt} onChange={e=>setVideoPrompt(e.target.value)} placeholder="Describe a shot or storyboard: list each scene, the action, camera movement, lighting and transition. Add the target channel and tone."/></label>
+      <label>Reference image (optional)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>setVideoReferenceFile(e.target.files?.[0]||null)}/></label>
+      <label><input type="checkbox" checked={allowVideoFallback} disabled={!videoProviderConfiguration.providers.some(p=>p.id!==videoProvider&&p.configured)} onChange={e=>setAllowVideoFallback(e.target.checked)}/> Allow fallback to another configured provider if the selected provider rejects this request</label>
+      <label>Aspect ratio<select value={videoAspectRatio} onChange={e=>setVideoAspectRatio(e.target.value)}>{(selectedVideoCapabilities?.aspectRatios||['16:9']).map(v=><option key={v}>{v}</option>)}</select></label>
+      <label>Duration<select value={videoDuration} onChange={e=>setVideoDuration(Number(e.target.value))}>{(selectedVideoCapabilities?.durations||[4]).map(v=><option key={v} value={v}>{v} seconds</option>)}</select></label>
+      <label>Resolution<select value={videoResolution} onChange={e=>setVideoResolution(e.target.value)}>{(selectedVideoCapabilities?.resolutions||['720p']).map(v=><option key={v}>{v}</option>)}</select></label>
+      <Button disabled={!canManageMarketing||videoSubmitting||videoJob?.status==='queued'||videoJob?.status==='running'||!selectedVideoProvider?.configured||!selectedVideoCapabilities||!videoPrompt.trim()} onClick={()=>void generateMarketingVideo()}><Sparkles size={15}/> {videoJob?.status==='succeeded'?'Generate another variation':'Generate video'}</Button>
+      {!canManageMarketing&&<p className="sub">Marketing manage permission is required to generate videos.</p>}
+    </div>}
+    {videoJob&&<div className="sos-mkt-notice" role="status">Video job {videoJob.status}{videoJob.retryCount?' · '+videoJob.retryCount+' polling retries':''}{videoJob.estimatedCostUsd===null?' · Provider cost not reported':''}{videoJob.errorMessage?' · '+videoJob.errorMessage:''}</div>}
+    <h3 className="sos-h2">Generated videos</h3>
+    {loading?<p className="sub">Loading organization media…</p>:videoAssets.length===0?<p className="sub">No generated videos are saved for this organization yet.</p>:<div className="sos-mkt-grid">{videoAssets.map(asset=><article key={asset.id} className="sos-mkt-item"><strong>{asset.name}</strong><p className="sub">{asset.summary}</p><Button size="sm" variant="outline" onClick={()=>void apiClient.marketing.downloadVideo(activeOrganizationId!,asset.id)}>Download MP4</Button><Button size="sm" variant="outline" disabled={!canManageMarketing} onClick={()=>void removeResource(asset)}>Delete asset</Button></article>)}</div>}
+  </GlassCard>;
+
   const generateMarketingImage=async()=>{
     if(!activeOrganizationId||!canManageMarketing||!imagePrompt.trim()||!selectedImageProvider?.configured||!selectedImageCapabilities)return;
     if(imageOperation==='edit'&&!imageReferenceFile){setError('Choose a reference image to edit.');return;}
@@ -705,7 +777,7 @@ export function MarketingPage({onNavigate}:{onNavigate:(route:RouteId)=>void}) {
   else if(section==='overview')body=renderOverview();
   else if(section==='settings')body=renderSettings();
   else if(section==='content')body=renderContent();
-  else if(section==='media-studio')body=renderImageStudio();
+  else if(section==='media-studio')body=<>{renderImageStudio()}{renderVideoStudio()}</>;
   else if(['youtube','workflows','analytics','manager','integrations'].includes(section))body=section==='integrations'?<GlassCard className="sos-mkt-panel"><p className="sub">Manage provider connections using the existing organization integration system.</p><Button onClick={()=>onNavigate('integrations')}>Open Integrations</Button></GlassCard>:renderUnavailable();
   else body=<div className="sos-mkt-root">
     <div className="sos-mkt-filterbar"><label>Search<input type="search" placeholder="Search name, summary, tags" value={query} onChange={e=>setQuery(e.target.value)}/></label><label>Status<select value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="">All statuses</option>{['draft','planning','pending_approval','approved','scheduled','active','paused','completed','cancelled','failed','archived'].map(s=><option key={s}>{s}</option>)}</select></label><Button size="sm" variant="outline" onClick={()=>setRefreshToken(n=>n+1)}><RefreshCw size={14}/> Refresh</Button><Button size="sm" onClick={()=>setCreateOpen(true)}><Plus size={14}/> New {sectionLabel.replace(/s$/,'')}</Button></div>

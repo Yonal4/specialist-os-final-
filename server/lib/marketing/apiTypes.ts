@@ -142,3 +142,23 @@ export interface MarketingBrandProfile extends MarketingBrandProfileInput {
   organizationId: string;
   createdAt: string; updatedAt: string;
 }
+
+export const MARKETING_VIDEO_PROVIDERS=['byteplus_seedance','google_veo'] as const;
+export type MarketingVideoProviderId=(typeof MARKETING_VIDEO_PROVIDERS)[number];
+export const marketingVideoRequestSchema=z.object({
+  organizationId:tenantIdSchema,
+  provider:z.enum(MARKETING_VIDEO_PROVIDERS),
+  model:z.string().trim().min(1).max(100),
+  idempotencyKey:z.string().uuid(),
+  allowFallback:z.boolean().default(false),
+  prompt:z.string().trim().min(3).max(4000),
+  aspectRatio:z.enum(['16:9','9:16','4:3','3:4','1:1','21:9']),
+  durationSeconds:z.number().int().min(4).max(30),
+  resolution:z.enum(['480p','720p','1080p','4k']),
+  referenceImage:z.object({
+    fileName:z.string().trim().min(1).max(200),
+    mimeType:z.enum(['image/png','image/jpeg','image/webp']),
+    base64Data:z.string().min(1).max(9_500_000),
+  }).strict().optional(),
+}).strict();
+export type MarketingVideoRequest=z.infer<typeof marketingVideoRequestSchema>;

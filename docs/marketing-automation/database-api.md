@@ -78,3 +78,34 @@ Set `OPENAI_API_KEY` and/or the existing `GEMINI_API_KEY` on the server. Provide
 Jobs are currently queued in-process with a concurrency limit, and job metadata is persisted to a local snapshot under `.data/`. A process restart marks unfinished work as failed rather than claiming it completed. Use a single application process for image workers until this queue is replaced with a durable shared worker/queue for multi-instance deployments. Generated binary assets are stored under `MARKETING_IMAGE_STORAGE_DIR` or `.data/marketing-images`; production deployments must configure a persistent, access-controlled volume and backups. Reference image uploads are limited to 7 MB total per request.
 
 Build/test note: provider calls require credentials for live integration checks. Unit tests cover request validation and declared provider capabilities; no live provider call is made by those tests.
+
+
+## AI video generation (Step 09)
+
+The Marketing Video Studio uses a provider adapter and an organization-scoped asynchronous job API. It supports text-to-video and image-to-video, provider-specific ratios, durations and resolutions, private polling, output validation, MP4 storage, retry accounting, and an explicit opt-in provider fallback. The fallback router selects only a configured model that supports the exact requested ratio, duration, resolution and reference image format. It may select a configured compatible alternative before submission when the chosen provider is not configured, or after a definitive request rejection; network timeouts and transient errors are never resubmitted to another provider because the original task may already have been accepted.
+
+### BytePlus Seedance
+
+The Seedance adapter uses BytePlus ModelArk's documented task API. It creates one provider task per Marketing job, polls task status, downloads the result before the temporary provider URL expires, verifies MP4 bytes, and stores the file under the organization media path. The 2.5 and 2.5 Flash models expose different duration and resolution options. The API secret is server-only:
+
+- `BYTEPLUS_ARK_API_KEY` configures the adapter.
+- Jobs use `MARKETING_VIDEO_TIMEOUT_MS` (default 20 minutes) and poll with bounded retry/backoff.
+- `MARKETING_VIDEO_STORAGE_DIR` may point to a persistent private volume; the default is `.data/marketing-videos`.
+
+See [BytePlus create video task](https://docs.byteplus.com/en/docs/modelark/create-video-generation-task-api), [retrieve task](https://docs.byteplus.com/en/docs/modelark/get-video-generation-task-api), and [Seedance 2.5 capabilities](https://docs.byteplus.com/en/docs/modelark/seedance-2-5).
+
+### Google Cloud Veo
+
+Google's Gemini API Veo 3.1 Preview endpoints have been shut down. This integration uses the separately documented Google Cloud Gemini Platform / Vertex Veo 3.1 API. It requires all of `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_SERVICE_ACCOUNT_JSON`, and `GOOGLE_CLOUD_VIDEO_STORAGE_URI` (a private `gs://` output prefix); `GOOGLE_CLOUD_LOCATION` defaults to `us-central1`. The service account exchanges a short-lived JWT assertion for a server-side OAuth token, submits a long-running `predictLongRunning` operation, polls `fetchPredictOperation`, and streams the resulting Cloud Storage object into organization-owned local video storage. Veo capabilities are restricted to the officially documented model-specific ratios, durations, resolutions and reference image formats.
+
+See [Google Cloud Veo model capabilities](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/veo/3-1-generate), [video generation and polling](https://docs.cloud.google.com/gemini/platform/models/video/generate-videos-from-text), and [video from references](https://docs.cloud.google.com/gemini/platform/models/video/generate-videos-from-references).
+
+All video endpoints are under `/api/v1/marketing/videos`, require the existing authenticated/verified-email session and organization RBAC, and return job metadata without provider credentials:
+- `GET /providers?organizationId=...`
+- `POST /jobs` (returns HTTP 202 with the queued job)
+- `GET /jobs/:jobId?organizationId=...`
+- `GET /assets/:assetId?organizationId=...` streams the stored MP4 for download.
+
+A Seedance task currently returns one video, so each variation is a separate job with its own idempotency key; there is no native batch-variation claim in this adapter. Storyboards can be described as sequenced scene beats in the prompt, which are sent to the provider as one generation request.\n\nProvider prices are not inferred from token usage: cost stays `null` and the job reports that the provider did not supply a reliable cost value. A duplicate client request with the same organization, user and idempotency key returns the existing job; reusing a key with different input is rejected. Provider submission is never blindly retried. Polling failures may retry a bounded number of times. Jobs in progress when the process restarts are marked failed; use one application process for video workers until job dispatch and state move to a durable shared queue. Store outputs on a private persistent volume and maintain backups.
+
+Build and live provider tests require a local checkout plus configured BytePlus and/or Google Cloud credentials and a writable GCS bucket. Unit tests cover request validation, capability differences, and duplicate-job handling without contacting providers.
