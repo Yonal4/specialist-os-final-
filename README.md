@@ -17,6 +17,10 @@ AI-powered business operations workspace built with React, TypeScript, Vite, Tai
   - Hardened Firestore security rules enforcing tenant isolation, strict schema validation, and PII protection.
   - Versioned schema migration verifier (`server/db/migrate.ts`).
 
+## Marketing Automation
+
+Stage 01 establishes shared contracts in `server/lib/marketing/` and documents how the module will reuse the existing orchestrator, workflow engine, approval center, integration execution, tenant isolation, and UI system. Feature services, persistence, routes, providers, and UI are added in later stages. See [Marketing Automation architecture](docs/marketing-automation/architecture.md).
+
 ## Environment Variables
 
 Copy `.env.example` to `.env` for local development:
